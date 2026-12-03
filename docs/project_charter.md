@@ -1,0 +1,142 @@
+# Project Charter — Bank Marketing Term-Deposit Subscription Prediction
+
+| | |
+|---|---|
+| Task ID | P-01 (Sprint 0, workstream PM) |
+| Status | Draft for review by the team lead (Damir) |
+| Owners | Aidana Zholdasbekova (analysis / business research), Aisana (data preparation), Damir (modeling, team lead) |
+
+> Roles follow the team agreement: the analyst studies the data and explains business meaning; Aisana owns the reproducible preprocessing pipeline; Damir trains models and changes preprocessing only after agreement with Aisana.
+
+## 1. Background and business objective
+
+The data describe direct-marketing phone campaigns of a Portuguese bank (May 2008 – November 2010). During each campaign, call-center agents contacted clients and offered a term deposit.
+Calls cost agent time, and many of them end without a subscription. The business objective is to **spend call-center effort on the clients who are most likely to subscribe**, i.e. to increase the number of subscriptions per call and reduce wasted calls and client annoyance from repeated contacts.
+
+**Business question:** *Before calling a client, how likely is it that they will subscribe to a term deposit, and whom should we call first?*
+
+## 2. Use case and decision point
+
+- **Use case:** pre-call lead scoring. For each client in the contact list the model outputs the probability of subscription; the campaign manager uses it to rank and prioritise clients (or to skip those with a very low score).
+- **Decision point:** the moment **before** the call is made. The model may use only information that is available at that moment.
+- **Stakeholders:**
+  - Campaign / marketing manager — consumes the ranking, decides how many clients to call.
+  - Call-center agents and supervisors — work through the prioritised list.
+  - Bank management — cares about conversion, cost per subscription and client experience.
+  - Project team — analyst, data engineer, ML engineer (this course project); reviewer: team lead.
+
+## 3. Target
+
+- **Target variable:** `y` — whether the client subscribed to a term deposit (`yes` / `no`), encoded as 1 / 0.
+- **Task type:** binary classification with a probability output.
+- **Class balance (from DA-01 profiling of `bank-additional-full.csv`):** 41,188 rows, **11.27% positive** (4,640 `yes`, 36,548 `no`). The problem is imbalanced, so accuracy is not an adequate metric (see section 8).
+
+## 4. Why `duration` is excluded from the primary model (target leakage)
+
+`duration` is the length of the last call in seconds. It is **known only after the call has ended**, and the call ends precisely because the client has accepted or refused; very short calls are almost always refusals (for example, rows with `duration = 0` are all `no`). Using it would mean predicting the outcome with information produced by the outcome itself.
+
+Consequences:
+
+1. `duration` is **not used as a feature in the main pre-call model**. This holds for training, validation, and inference alike.
+2. `duration` may be studied separately in EDA (e.g. how call length relates to subscription) and, if wanted, in a clearly labelled *benchmark-only* model showing how much the leaked feature would inflate the metrics. Such a model is never the project's headline result.
+3. Any time-ordered or "after the call" information is treated the same way: a feature is allowed only if it is known **before** the call.
+
+This is also the guidance given by the dataset authors and repeated in public analyses of this dataset.
+
+## 5. Data
+
+| Item | Description |
+|---|---|
+| Source | UCI Machine Learning Repository — Bank Marketing (Moro, Cortez, Rita, 2014), file `bank-additional-full.csv` |
+| Size | 41,188 rows, 20 input columns + target `y` |
+| Feature groups | Client (age, job, marital, education, default, housing, loan); last contact (contact, month, day_of_week, duration); campaign history (campaign, pdays, previous, poutcome); macro-economic context (emp.var.rate, cons.price.idx, cons.conf.idx, euribor3m, nr.employed) |
+| Raw data policy | The raw CSV stays in `data/raw/` and is **not committed** to git |
+
+Known data-quality points (details in `reports/findings/dataset_profile.md`):
+
+- No NaN values; missing information is encoded as `unknown` (largest share: `default`, ≈21%).
+- `pdays = 999` in ≈96% of rows; it is a placeholder, not a number of days, and is not identical to "never contacted" (`poutcome` must be considered together with it).
+- 12 fully duplicated rows; the keep/drop decision belongs to the preprocessing owner.
+- Macro indicators take only a few distinct values (they are period snapshots shared by many clients) and are strongly correlated with each other and with time.
+
+## 6. Scope
+
+**In scope**
+
+- Data profiling and EDA of the dataset, including the macro-economic context and statistical hypothesis tests.
+- A reproducible preprocessing pipeline usable for both training and inference.
+- Baseline and improved classification models for pre-call prediction, evaluation with imbalance-aware metrics, and interpretation of the results.
+- Business recommendations (which client segments and conditions look most promising).
+- Final report and presentation.
+
+**Out of scope**
+
+- Real-time deployment in a bank system; A/B testing of campaigns.
+- Causal claims about what *caused* a client to subscribe — the data are observational.
+- Using any post-call information (`duration`) in the primary model.
+- Personal-data issues beyond what the public dataset already contains (the dataset is anonymised and public).
+
+## 7. Assumptions and constraints
+
+**Assumptions**
+
+- The public dataset is representative enough of the campaign process to learn from.
+- The variables other than `duration` are available before the call. *(Check for each feature during DA/preprocessing; `month` and `day_of_week` are known before the call, but their usefulness as general predictors is limited, see below.)*
+- The macro indicators correspond to the time of contact and could be obtained at scoring time.
+
+**Constraints and risks**
+
+- **Imbalance:** ≈11% positives; needs stratified splits, suitable metrics, and possibly class weights or resampling (resampling only inside training folds).
+- **Time dependence:** the data cover 2008–2010, a period of strong economic change (financial crisis). Macro variables mostly act as a proxy for time; a random split may be over-optimistic, so a **time-aware validation** should be considered and compared with a random split.
+- **Collinearity** among macro variables; handle during feature selection, and interpret coefficients carefully.
+- **Unknown values** may carry information themselves (e.g. `default = unknown`); decide treatment as a category vs imputation together with Aisana.
+- Sprint-based student project: limited time; priority is a reproducible, well-documented pipeline rather than maximum score.
+
+## 8. Research questions
+
+1. How imbalanced is the target, and how does the positive rate change across time (month, period), contact type and previous-campaign outcome?
+2. Which client and campaign features (age, job, education, contact channel, number of contacts in the current campaign, `poutcome`, `previous`) are associated with subscription?
+3. How do macro-economic indicators relate to subscription, and are they separable from the effect of time?
+4. Do the differences between groups hold up under statistical tests (chi-square for categorical, non-parametric tests for numeric features) once effect size is considered, not only p-values?
+5. How much does `duration` inflate model quality compared with the pre-call feature set? (benchmark only, to justify the exclusion)
+6. Which model family and imbalance strategy give the best ranking quality using pre-call features only?
+7. Which client segments have an attractive subscription rate and sufficient size to be worth prioritising?
+8. How stable is performance under time-aware vs random validation?
+
+## 9. Success criteria
+
+**Business-oriented (primary)**
+
+- The model's top-ranked clients (for example the top 10–20% by score) contain a clearly higher share of subscribers than the base rate (**lift > 1** over random calling), reported as lift / gain curves and precision at top-k.
+
+**Technical** *(thresholds are proposals, to be confirmed by the team lead after the baseline is available)*
+
+- Metrics reported: ROC-AUC, **PR-AUC**, recall and precision at chosen thresholds, F1 (or F-beta), plus lift@k. Accuracy is reported but is not a decision metric because of the imbalance.
+- The best model beats a trivial baseline (always-`no`, and a simple logistic regression) on PR-AUC and ROC-AUC under the agreed validation scheme.
+- `duration` is absent from the primary feature set (verified by a test or a check in the pipeline).
+- Preprocessing is reproducible: one command/pipeline for training and inference; changes agreed between Aisana and Damir and recorded.
+
+**Project-level**
+
+- Every result has an artifact (code, notebook, table, figure, or document) committed through a pull request reviewed by the team lead.
+- EDA deliverables: `notebooks/01_eda.ipynb`, figures, tables, `reports/findings/business_insights.md`, `docs/business_recommendations.md`, analytical slides.
+
+## 10. Deliverables and timeline (analysis workstream)
+
+| Sprint | Output |
+|---|---|
+| Sprint 0 | Project charter (this document) |
+| Sprint 1 | Dataset profile (DA-01), data dictionary, target analysis, numerical / categorical EDA, macro analysis, hypothesis tests, EDA conclusions |
+| Later | Business recommendations, slides, support for model interpretation |
+
+## 11. Working agreements
+
+- Each participant works in a personal branch and opens a pull request into `main`; the team lead reviews and merges.
+- Raw data and secrets are never committed.
+- File paths and interfaces between roles are agreed with the relevant teammate before changing them.
+
+## 12. References
+
+- Moro, S., Cortez, P., Rita, P. (2014). *A Data-Driven Approach to Predict the Success of Bank Telemarketing.* Decision Support Systems, 62, 22–31.
+- UCI Machine Learning Repository — Bank Marketing dataset.
+- Kataev, A. *UCI Bank Marketing Dataset, Part 1: Exploratory Data Analysis* (Medium) — public EDA of the same file; notes that `duration` should be dropped for realistic modeling and that macro variables are collinear.
