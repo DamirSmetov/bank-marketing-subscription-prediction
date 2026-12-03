@@ -52,7 +52,7 @@ The dataset has no NaN values in the usual sense; missingness is encoded as the 
 ## 4. Data-quality observations
 
 - No NaN values: missing information must be handled via `unknown` categories.
-- 12 fully duplicated rows — decision (keep/drop) to be agreed with Tamiris; duplicates may be legitimate repeated contacts with near-identical profiles.
+- 12 fully duplicated rows — decision (keep/drop) to be agreed with Aisana; duplicates may be legitimate repeated contacts with near-identical profiles.
 - `pdays` uses sentinel `999` (96.322% of rows) meaning 'not previously contacted' (see also the `poutcome` check below); it is not a real number of days and must be treated as a category/flag, not as a numeric value.
 - `default` has 20.873% `unknown`; check how many `yes` exist — very low variance may make it uninformative.
 - `duration` is only known after the call → **excluded from the main pre-call model** (leakage); may be studied separately in EDA.

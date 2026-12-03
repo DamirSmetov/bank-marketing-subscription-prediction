@@ -159,7 +159,7 @@ def render_findings(df: pd.DataFrame, profile: pd.DataFrame, source: str) -> str
     if s["n_missing_total"] == 0:
         obs.append("No NaN values: missing information must be handled via `unknown` categories.")
     if s["n_duplicates"]:
-        obs.append(f"{s['n_duplicates']} fully duplicated rows — decision (keep/drop) to be agreed with Tamiris; "
+        obs.append(f"{s['n_duplicates']} fully duplicated rows — decision (keep/drop) to be agreed with Aisana; "
                    "duplicates may be legitimate repeated contacts with near-identical profiles.")
     for c, v in SENTINELS.items():
         if c in p.index and p.loc[c, "n_sentinel"]:
