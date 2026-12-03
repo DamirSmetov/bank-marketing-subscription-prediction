@@ -1,0 +1,9 @@
+{
+  "n_total": 41188,
+  "n_positive": 4640,
+  "n_negative": 36548,
+  "pct_positive": 11.27,
+  "pct_negative": 88.73,
+  "imbalance_ratio": 7.88,
+  "majority_baseline_accuracy": 0.8873
+}
