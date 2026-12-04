@@ -1,0 +1,11 @@
+feature,group,n,n_unique,min,q1,median,q3,max,mean,std,skew,kurtosis,iqr_lower_fence,iqr_upper_fence,n_outliers_iqr,pct_outliers_iqr,sentinel_value,n_sentinel,pct_sentinel,median_no,median_yes,mean_no,mean_yes,auc_yes_vs_no,mannwhitney_p,flags
+age,client,41188,78,17.0,32.0,38.0,47.0,98.0,40.0241,10.4212,0.785,0.791,9.5,69.5,469,1.14,,0,0.0,38.0,37.0,39.9112,40.9131,0.4892,0.01608053832750354,
+duration,leakage (post-call),41188,1544,0.0,102.0,180.0,319.0,4918.0,258.285,259.2792,3.263,20.248,-223.5,644.5,2963,7.19,,0,0.0,163.5,449.0,220.8448,553.1912,0.8184,0.0,leakage_post_call;highly_skewed
+campaign,campaign history,41188,42,1.0,1.0,2.0,3.0,56.0,2.5676,2.77,4.763,36.98,-2.0,6.0,2406,5.84,,0,0.0,2.0,2.0,2.6331,2.0517,0.4448,3.4185266318612675e-38,highly_skewed
+pdays,campaign history,1515,26,0.0,3.0,6.0,7.0,27.0,6.0145,3.8249,1.459,2.565,-3.0,13.0,82,5.41,999.0,39673,96.32,6.0,6.0,6.1934,5.9131,0.4869,0.3845653552920921,sentinel_999;highly_skewed;few_distinct_values
+previous,campaign history,41188,8,0.0,0.0,0.0,0.0,7.0,0.173,0.4949,3.832,20.109,0.0,0.0,5625,13.66,,0,0.0,0.0,0.0,0.1324,0.4927,0.6093,0.0,highly_skewed;few_distinct_values
+emp.var.rate,macro context,41188,10,-3.4,-1.8,1.1,1.4,1.4,0.0819,1.571,-0.724,-1.063,-6.6,6.2,0,0.0,,0,0.0,1.1,-1.8,0.2489,-1.2334,0.2832,0.0,macro_context;few_distinct_values
+cons.price.idx,macro context,41188,26,92.201,93.075,93.749,93.994,94.767,93.5757,0.5788,-0.231,-0.83,91.6965,95.3725,0,0.0,,0,0.0,93.918,93.2,93.6038,93.3544,0.3894,9.572608866919175e-136,macro_context;few_distinct_values
+cons.conf.idx,macro context,41188,26,-50.8,-42.7,-41.8,-36.4,-26.9,-40.5026,4.6282,0.303,-0.359,-52.15,-26.95,447,1.09,,0,0.0,-41.8,-40.4,-40.5931,-39.7898,0.5373,5.901951166896614e-17,macro_context;few_distinct_values
+euribor3m,macro context,41188,316,0.634,1.344,4.857,4.961,5.045,3.6213,1.7344,-0.709,-1.407,-4.0815,10.3865,0,0.0,,0,0.0,4.857,1.266,3.8115,2.1231,0.2565,0.0,macro_context
+nr.employed,macro context,41188,11,4963.6,5099.1,5191.0,5228.1,5228.1,5167.0359,72.2515,-1.044,-0.004,4905.6,5421.6,0,0.0,,0,0.0,5195.8,5099.1,5176.1666,5095.116,0.251,0.0,macro_context;highly_skewed;few_distinct_values
