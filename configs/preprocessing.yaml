@@ -15,3 +15,14 @@ unknown_per_column: {}
 
 # pdays = 999 → флаг contacted_before = 0, а само значение заменяется на pdays_fill_value
 pdays_fill_value: -1
+
+# Выбросы (#12). Пороги считаются на train (fit) и применяются к test (transform).
+#   method: quantile — границы = квантили; iqr — Q1 - k·IQR, Q3 + k·IQR
+#   columns: {колонка: [нижний квантиль или null, верхний квантиль или null]}
+# age НЕ ограничиваем: все значения валидны, а в поздний период доля клиентов 60+
+# резко растёт и они чаще подписываются (см. reports/findings/outlier_treatment.md).
+outliers:
+  method: quantile
+  iqr_k: 1.5
+  columns:
+    campaign: [null, 0.99]
