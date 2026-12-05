@@ -53,7 +53,8 @@ Per-level numbers (count, share, `yes` count, rate, CI, lift) for all 53 levels 
 | failure | 4,252 | 14.2% (13.2–15.3) | 1.26 |
 | success | 1,373 | **65.1%** (62.6–67.6) | **5.78** |
 
-- Clients whose previous campaign ended in `success` subscribed far more often. Even `failure` is above base: having been contacted before is itself associated with a higher rate.
+- Clients whose previous campaign ended in `success` subscribed far more often.
+- `failure` looks above base overall (14.2%), but **this is a year-mix artefact** (update from DA-07): inside every derived year `failure` converts *below* `nonexistent` (2008: 3.4% vs 4.9%; 2009: 12.9% vs 18.7%; 2010: 34.6% vs 44.8%). Previous contact by itself is not a positive signal — the outcome is. See `reports/findings/customer_segments.md` §4.3.
 - `nonexistent` matches `previous = 0` exactly, and `success` always has a real `pdays` — so `poutcome`, `previous` and `pdays` carry largely the **same information** (DA-04 §3.4–3.5). Don't count it three times when interpreting importance.
 
 ### 3.2 `month` — second strongest, but mostly a time effect (V = 0.27)
@@ -123,7 +124,7 @@ Per-level numbers (count, share, `yes` count, rate, CI, lift) for all 53 levels 
 ## 4. Cross-cutting observations
 
 1. **Time confounding.** `month`, `contact` and `default=unknown` all shift strongly between 2008 and 2009–2010, the same period in which the `yes` rate rose from 4.8% to 52.1% (DA-02). Their raw associations with `y` therefore partly reflect *when* the call was made. A time-based hold-out (DA-02 R7) is the honest test of whether these patterns generalise.
-2. **Redundancy.** `poutcome` ↔ `previous` ↔ `pdays` (same "contacted before" information); `job` ↔ `age` ↔ `marital` (life stage). Expect correlated importance in models.
+2. **Redundancy.** `poutcome` ↔ `previous` ↔ `pdays` (overlapping previous-campaign information: `previous > 0` = `poutcome != nonexistent`; `pdays != 999` ≈ `poutcome = success`); `job` ↔ `age` ↔ `marital` (life stage). Expect correlated importance in models.
 3. **`unknown` is not always noise.** It is informative for `default` (lower rate) and mildly for `education` (higher rate), uninformative for `job`, `housing`, `loan`.
 4. **Rare levels** (`default=yes` 3, `education=illiterate` 18, `marital=unknown` 80, `dec` 182, `job=unknown` 330) should be merged or handled by the encoder (e.g. `min_frequency` in `OneHotEncoder`) to avoid unstable estimates.
 

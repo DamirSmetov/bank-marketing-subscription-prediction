@@ -55,6 +55,7 @@ Full statistics (mean, std, quartiles, fences, Mann–Whitney p) are in `reports
 - Right-skewed (skew 0.79): the bulk is 32–47 (IQR), with a thin tail up to 98. 469 rows (1.1%) are above the upper fence of 69.5.
 - Medians are almost equal (38 vs 37, AUC 0.49), but the relationship is **U-shaped**, so the median hides it: `yes` rate is 24.0% for clients under 25 and 39.6% for 60+, but only 9.5% for ages 30–59. Clients above the IQR fence (> 69.5) subscribe at 47.1%.
 - **Implication:** the "outliers" are real, informative clients — do not remove or cap them blindly. Linear models will miss the U-shape; consider age bands or a tree model.
+- *Update from DA-07:* 86% of 60+ calls were made in 2009–2010 (high-conversion years). After adjusting for the year mix the U-shape remains but is flatter (60+: 17.6%, <25: 14.9%, 40–49: 9.8%).
 
 ### 3.2 `duration` ⚠️ leakage
 
@@ -78,8 +79,9 @@ Full statistics (mean, std, quartiles, fences, Mann–Whitney p) are in `reports
 
 - 39,673 rows (96.3%) are the sentinel `999`. **The raw column must not be used as a number**: its "mean" (962.5) is meaningless.
 - On the 1,515 real values: 0–27 days, median 6, with peaks at 3 and 6 days (likely fixed follow-up schedules).
-- *Within* the contacted group, the number of days barely separates the classes (AUC 0.49, p = 0.38). The big signal is **whether** there is a real value: `yes` rate 63.8% for real `pdays` vs 9.3% for `999`.
-- **Implication:** use a binary flag (`pdays != 999`) — the exact day count adds little. Overlaps heavily with `previous`/`poutcome` (DA-05).
+- *Within* the 1,515 rows that have a real value, the number of days barely separates the classes (AUC 0.49, p = 0.38). The big signal is **whether** there is a real value: `yes` rate 63.8% for real `pdays` vs 9.3% for `999`.
+- **What a real `pdays` means:** it is recorded for only 1,515 clients — 1,373 with `poutcome = success` and 142 with `failure`. The other 4,110 previously contacted clients (`previous > 0`, `poutcome = failure`) have `pdays = 999` (DA-01/DA-03). So `pdays != 999` is **not** "contacted before"; it is almost the same as `poutcome = success`.
+- **Implication:** use a binary flag `pdays_recorded = (pdays != 999)` — the exact day count adds little. It largely duplicates `poutcome = success`; for "contacted before" use `previous > 0` (see DA-07: year-adjusted, contact before by itself is not a positive signal).
 
 ### 3.5 `previous`
 
@@ -87,7 +89,8 @@ Full statistics (mean, std, quartiles, fences, Mann–Whitney p) are in `reports
 
 - Discrete 0–7, 86.3% zeros (skew 3.83). Only 24 rows have 5+.
 - Higher values among `yes` (AUC 0.61): `yes` rate 8.8% at 0, 21.2% at 1, 46.4% at 2, 59.3% at 3. Counts above 4 are tiny, so rates there are noisy.
-- **Implication:** treat as ordinal/capped (e.g. 0, 1, 2, 3+) or as a "contacted before" flag.
+- *Update from DA-07:* this trend is mostly a year-mix effect — clients with `previous ≥ 1` were called almost only in 2009–2010. Year-adjusted, `previous = 1` converts at 10.5% vs 10.7% for `previous = 0`. The useful signal is `poutcome = success`, not the count.
+- **Implication:** treat as ordinal/capped (e.g. 0, 1, 2, 3+) or as flag `contacted_before = (previous > 0)`.
 
 ### 3.6 Macro indicators — `emp.var.rate`, `cons.price.idx`, `cons.conf.idx`, `euribor3m`, `nr.employed`
 ![emp.var.rate](../figures/numerical_distributions/emp_var_rate.png)
@@ -110,9 +113,9 @@ Full statistics (mean, std, quartiles, fences, Mann–Whitney p) are in `reports
 | # | Recommendation |
 |---|---|
 | N1 | `duration`: exclude from all pre-call models (leakage). |
-| N2 | `pdays`: replace with flag `contacted_before = (pdays != 999)`; do not use the raw value. |
+| N2 | `pdays`: replace with flag `pdays_recorded = (pdays != 999)`; do not use the raw value. Do **not** call it "contacted before" (that is `previous > 0`). It mostly duplicates `poutcome = success` — test whether it adds anything on top of `poutcome`. |
 | N3 | `campaign`: cap at p99 (14) or `log1p` for linear/distance models; tree models can use it raw. |
-| N4 | `previous`: cap at 3 (`0, 1, 2, 3+`) or use as flag; check overlap with N2 and `poutcome`. |
+| N4 | `previous`: cap at 3 (`0, 1, 2, 3+`) or use flag `contacted_before = (previous > 0)`; check overlap with N2 and `poutcome`. Year-adjusted it adds little (DA-07) — `poutcome` carries the signal. |
 | N5 | `age`: keep the high-age "outliers" (real and highly informative); use bands or splines in linear models. |
 | N6 | Macro features: treat as time proxies; keep 1–2 after VIF check (DA-06) and evaluate with a time-based hold-out as well as a random split. |
 | N7 | Scale numeric inputs (e.g. `StandardScaler`/`RobustScaler`) for linear/SVM/kNN — ranges differ by 3 orders of magnitude (`euribor3m` ~1–5 vs `nr.employed` ~5,000). Fit scalers on the training fold only. |

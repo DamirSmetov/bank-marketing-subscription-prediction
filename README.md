@@ -17,6 +17,10 @@ Run from the repository root:
 | DA-03 Data dictionary | — | `docs/data_dictionary.md` |
 | DA-04 Numerical distributions | `python -m src.analysis.numerical_eda` | `reports/findings/numerical_eda.md`, `reports/figures/numerical_distributions/`, `reports/tables/numerical_summary.csv` |
 | DA-05 Categorical distributions | `python -m src.analysis.categorical_eda` | `reports/findings/categorical_eda.md`, `reports/figures/categorical_distributions/`, `reports/tables/categorical_*.csv` |
+| DA-06 Economic indicators | `python -m src.analysis.economic_analysis` | `reports/findings/economic_analysis.md`, `reports/figures/economic_correlations.png`, `reports/tables/economic_*.csv` |
+| DA-07 Customer segments | `python -m src.analysis.customer_segments` | `reports/findings/customer_segments.md`, `reports/figures/customer_segments/`, `reports/tables/customer_segments.csv` |
+
+`src/analysis/time_utils.py` derives the call year from row order (the file is sorted by date; a new year starts when the month goes backwards). The year is an analysis helper for time-based checks, **not** a model feature.
 
 ## Tests
 

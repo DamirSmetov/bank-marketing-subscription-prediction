@@ -1,0 +1,7 @@
+feature_set,validation,pr_auc,pr_auc_sd,roc_auc,test_pos_rate
+base (no macro),random stratified 5-fold,0.3996,0.0222,0.7614,0.1127
+base (no macro),time hold-out (last 20% rows),0.4979,,0.7031,0.3083
+macro only,random stratified 5-fold,0.3347,0.0098,0.7497,0.1127
+macro only,time hold-out (last 20% rows),0.2482,,0.3388,0.3083
+base + macro,random stratified 5-fold,0.4481,0.0182,0.7924,0.1127
+base + macro,time hold-out (last 20% rows),0.5086,,0.7034,0.3083
