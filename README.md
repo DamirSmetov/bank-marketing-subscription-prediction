@@ -43,3 +43,4 @@ Setup:
 
 `configs/data.yaml` lists numerical/categorical features, the target and leakage columns.
 `duration` is known only after the call, so it is excluded from the main pre-call model.
+| DE-02 Data quality | `python -m src.data.quality` | `reports/findings/data_quality.md`, `reports/tables/data_quality.csv` |
