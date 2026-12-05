@@ -123,11 +123,17 @@ Known data-quality points (details in `reports/findings/dataset_profile.md`):
 
 ## 10. Deliverables and timeline (analysis workstream)
 
+Sprints follow the GitHub issues set by the team lead.
+
 | Sprint | Output |
 |---|---|
-| Sprint 0 | Project charter (this document) |
-| Sprint 1 | Dataset profile (DA-01), data dictionary, target analysis, numerical / categorical EDA, macro analysis, hypothesis tests, EDA conclusions |
-| Later | Business recommendations, slides, support for model interpretation |
+| Sprint 0 | Project charter, business problem and research questions (P-01) |
+| Sprint 1 | Dataset profile (DA-01), target distribution and class imbalance (DA-02), data dictionary (DA-03) |
+| Sprint 2 | Numerical distributions (DA-04), categorical distributions (DA-05), economic indicators and correlations (DA-06) |
+| Sprint 3 | Customer segments and outreach patterns (DA-07), interpretation of economic factors and research questions (DA-08) |
+| Sprint 4 | Statistical significance of selected features (DA-09), models with vs without economic features (DA-10) |
+| Sprint 5 | Interpretation of final model results (DA-11), business recommendations (DA-12) |
+| Sprint 6 | EDA and business analysis report (DA-13), final presentation and research slides (DA-14) |
 
 ## 11. Working agreements
 

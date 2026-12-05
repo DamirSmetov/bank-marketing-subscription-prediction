@@ -34,7 +34,7 @@ The file has no year column, but rows are in date order (May 2008 → Nov 2010).
 | 2009 (rows 27,690–39,129) | 11,440 | 27.8% | 2,228 | **19.5%** |
 | 2010 (rows 39,130–41,187) | 2,058 | 5.0% | 1,073 | **52.1%** |
 
-So the overall 11.3% is mostly a 2008 number. The positive rate grows about 10× from 2008 to 2010 while the call volume falls sharply (fewer, better-targeted calls during the financial crisis). `year` is a derived helper for analysis only — it is not a feature for the model.
+So the overall 11.3% is mostly a 2008 number. The positive rate grows about 10× from 2008 to 2010 while the call volume falls sharply (fewer calls during the financial crisis; the data do not show *why* conversion rose — targeting, economy and client mix all changed at once, see DA-06/DA-07). `year` is a derived helper for analysis only — it is not a feature for the model.
 
 ---
 
@@ -62,7 +62,7 @@ So the overall 11.3% is mostly a 2008 number. The positive rate grows about 10×
   - *False positive* = one wasted call (agent time, client annoyance, possible opt-out).
   - *False negative* = a lost deposit (revenue).
   A sale is usually worth much more than a call, so the bank will generally accept lower precision to get higher recall — the exact trade-off should be agreed with the business owner and used to set the threshold.
-- **Lift tells the business story.** Example from the raw data (descriptive, not a model): clients whose previous campaign outcome was `success` subscribed at **65.1%**, which is **5.8× the 11.27% base rate**. A good model should find groups like this automatically and show the lift in the top deciles.
+- **Lift tells the business story.** Example from the raw data (descriptive, not a model): clients whose previous campaign outcome was `success` subscribed at **65.1%**, which is **5.8× the 11.27% base rate** (raw; after adjusting for the year mix it is 25.4%, ≈ 2.25× — still the strongest segment, DA-07). A good model should find groups like this automatically and show the lift in the top deciles.
 - **Expected-value view for planning:**
   `expected sales from N calls = N × precision at that threshold`.
   With random calling, 1,000 calls ≈ 113 sales. Any model should be judged by how many more sales it produces for the same 1,000 calls.

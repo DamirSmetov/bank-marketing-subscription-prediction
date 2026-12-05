@@ -1,0 +1,155 @@
+dimension,segment,n,share_pct,n_yes,yes_rate_pct,ci_low_pct,ci_high_pct,lift,small,year_adj_rate_pct,year_adj_lift,year_adj_unstable
+age_band,25-29,4601,11.17,666,14.48,13.49,15.52,1.28,False,12.08,1.07,False
+age_band,30-39,16938,41.12,1715,10.13,9.68,10.59,0.9,False,10.45,0.93,False
+age_band,40-49,10526,25.56,834,7.92,7.42,8.45,0.7,False,9.78,0.87,False
+age_band,50-59,6862,16.66,697,10.16,9.46,10.89,0.9,False,12.19,1.08,False
+age_band,60+,1193,2.9,472,39.56,36.83,42.37,3.51,False,17.62,1.56,False
+age_band,<25,1068,2.59,256,23.97,21.51,26.62,2.13,False,14.92,1.32,False
+job,admin.,10422,25.3,1352,12.97,12.34,13.63,1.15,False,12.31,1.09,False
+job,blue-collar,9254,22.47,638,6.89,6.4,7.43,0.61,False,8.42,0.75,False
+job,entrepreneur,1456,3.54,124,8.52,7.19,10.06,0.76,False,9.97,0.88,True
+job,housemaid,1060,2.57,106,10.0,8.34,11.95,0.89,False,12.38,1.1,False
+job,management,2924,7.1,328,11.22,10.12,12.41,1.0,False,11.75,1.04,False
+job,retired,1720,4.18,434,25.23,23.24,27.34,2.24,False,16.83,1.49,False
+job,self-employed,1421,3.45,149,10.49,9.0,12.19,0.93,False,11.2,0.99,False
+job,services,3969,9.64,323,8.14,7.33,9.03,0.72,False,8.84,0.78,False
+job,student,875,2.12,275,31.43,28.44,34.58,2.79,False,16.41,1.46,False
+job,technician,6743,16.37,730,10.83,10.11,11.59,0.96,False,11.77,1.04,False
+job,unemployed,1014,2.46,144,14.2,12.19,16.49,1.26,False,12.79,1.14,False
+job,unknown,330,0.8,37,11.21,8.24,15.07,1.0,False,12.53,1.11,True
+marital,divorced,4612,11.2,476,10.32,9.48,11.23,0.92,False,10.75,0.95,False
+marital,married,24928,60.52,2532,10.16,9.79,10.54,0.9,False,11.0,0.98,False
+marital,single,11568,28.09,1620,14.0,13.38,14.65,1.24,False,12.01,1.07,False
+marital,unknown,80,0.19,12,15.0,8.79,24.41,1.33,True,15.11,1.34,True
+education,basic.4y,4176,10.14,428,10.25,9.37,11.21,0.91,False,10.81,0.96,False
+education,basic.6y,2292,5.56,188,8.2,7.15,9.4,0.73,False,9.92,0.88,False
+education,basic.9y,6045,14.68,473,7.82,7.17,8.53,0.69,False,8.93,0.79,False
+education,high.school,9515,23.1,1031,10.84,10.23,11.48,0.96,False,10.67,0.95,False
+education,illiterate,18,0.04,4,22.22,9.0,45.22,1.97,True,,,True
+education,professional.course,5243,12.73,595,11.35,10.52,12.24,1.01,False,11.54,1.02,False
+education,university.degree,12168,29.54,1670,13.72,13.12,14.35,1.22,False,13.0,1.15,False
+education,unknown,1731,4.2,251,14.5,12.92,16.24,1.29,False,13.05,1.16,False
+default_status,known (no/yes),32591,79.13,4197,12.88,12.52,13.25,1.14,False,11.82,1.05,False
+default_status,unknown,8597,20.87,443,5.15,4.71,5.64,0.46,False,7.93,0.7,False
+housing,no,18622,45.21,2026,10.88,10.44,11.33,0.97,False,11.41,1.01,False
+housing,unknown,990,2.4,107,10.81,9.02,12.9,0.96,False,10.79,0.96,False
+housing,yes,21576,52.38,2507,11.62,11.2,12.05,1.03,False,11.17,0.99,False
+loan,no,33950,82.43,3850,11.34,11.01,11.68,1.01,False,11.33,1.01,False
+loan,unknown,990,2.4,107,10.81,9.02,12.9,0.96,False,10.79,0.96,False
+loan,yes,6248,15.17,683,10.93,10.18,11.73,0.97,False,11.02,0.98,False
+contact,cellular,26144,63.47,3853,14.74,14.31,15.17,1.31,False,12.26,1.09,False
+contact,telephone,15044,36.53,787,5.23,4.89,5.6,0.46,False,8.13,0.72,False
+contacted_before,no,35563,86.34,3141,8.83,8.54,9.13,0.78,False,10.7,0.95,False
+contacted_before,yes,5625,13.66,1499,26.65,25.51,27.82,2.37,False,11.2,0.99,False
+poutcome,failure,4252,10.32,605,14.23,13.21,15.31,1.26,False,7.62,0.68,False
+poutcome,nonexistent,35563,86.34,3141,8.83,8.54,9.13,0.78,False,10.7,0.95,False
+poutcome,success,1373,3.33,894,65.11,62.55,67.59,5.78,False,25.39,2.25,False
+previous_band,0,35563,86.34,3141,8.83,8.54,9.13,0.78,False,10.7,0.95,False
+previous_band,1,4561,11.07,967,21.2,20.04,22.41,1.88,False,10.5,0.93,False
+previous_band,2,754,1.83,350,46.42,42.89,49.99,4.12,False,12.34,1.1,True
+previous_band,3+,310,0.75,182,58.71,53.15,64.05,5.21,False,,,True
+campaign_band,1,17642,42.83,2300,13.04,12.55,13.54,1.16,False,11.92,1.06,False
+campaign_band,11+,869,2.11,27,3.11,2.14,4.48,0.28,False,3.64,0.32,True
+campaign_band,2,10570,25.66,1211,11.46,10.86,12.08,1.02,False,11.34,1.01,False
+campaign_band,3,5341,12.97,574,10.75,9.94,11.61,0.95,False,11.6,1.03,False
+campaign_band,4-5,4250,10.32,369,8.68,7.87,9.57,0.77,False,9.58,0.85,False
+campaign_band,6-10,2516,6.11,159,6.32,5.43,7.34,0.56,False,7.34,0.65,False
+month,apr,2632,6.39,539,20.48,18.98,22.06,1.82,False,,,True
+month,aug,6178,15.0,655,10.6,9.86,11.39,0.94,False,15.62,1.39,False
+month,dec,182,0.44,89,48.9,41.74,56.11,4.34,False,,,True
+month,jul,7174,17.42,649,9.05,8.4,9.73,0.8,False,17.22,1.53,False
+month,jun,5318,12.91,559,10.51,9.72,11.36,0.93,False,15.48,1.37,False
+month,mar,546,1.33,276,50.55,46.37,54.72,4.49,False,,,True
+month,may,13769,33.43,886,6.43,6.04,6.86,0.57,False,7.47,0.66,False
+month,nov,4101,9.96,416,10.14,9.26,11.11,0.9,False,18.87,1.67,False
+month,oct,718,1.74,315,43.87,40.28,47.52,3.89,False,55.61,4.94,False
+month,sep,570,1.38,256,44.91,40.88,49.02,3.99,False,,,True
+day_of_week,fri,7827,19.0,846,10.81,10.14,11.52,0.96,False,10.8,0.96,False
+day_of_week,mon,8514,20.67,847,9.95,9.33,10.6,0.88,False,9.53,0.85,False
+day_of_week,thu,8623,20.94,1045,12.12,11.45,12.82,1.08,False,11.82,1.05,False
+day_of_week,tue,8090,19.64,953,11.78,11.1,12.5,1.05,False,12.15,1.08,False
+day_of_week,wed,8134,19.75,949,11.67,10.99,12.38,1.04,False,12.28,1.09,False
+age_band x contact,25-29 | cellular,3006,7.3,572,19.03,17.67,20.47,1.69,False,,,
+age_band x contact,25-29 | telephone,1595,3.87,94,5.89,4.84,7.16,0.52,False,,,
+age_band x contact,30-39 | cellular,10837,26.31,1401,12.93,12.31,13.57,1.15,False,,,
+age_band x contact,30-39 | telephone,6101,14.81,314,5.15,4.62,5.73,0.46,False,,,
+age_band x contact,40-49 | cellular,6220,15.1,645,10.37,9.64,11.15,0.92,False,,,
+age_band x contact,40-49 | telephone,4306,10.45,189,4.39,3.82,5.04,0.39,False,,,
+age_band x contact,50-59 | cellular,4277,10.38,571,13.35,12.36,14.4,1.19,False,,,
+age_band x contact,50-59 | telephone,2585,6.28,126,4.87,4.11,5.77,0.43,False,,,
+age_band x contact,60+ | cellular,977,2.37,429,43.91,40.83,47.04,3.9,False,,,
+age_band x contact,60+ | telephone,216,0.52,43,19.91,15.13,25.74,1.77,False,,,
+age_band x contact,<25 | cellular,827,2.01,235,28.42,25.45,31.58,2.52,False,,,
+age_band x contact,<25 | telephone,241,0.59,21,8.71,5.77,12.95,0.77,False,,,
+contacted_before x campaign_band,no | 1,14791,35.91,1491,10.08,9.61,10.58,0.89,False,,,
+contacted_before x campaign_band,no | 11+,860,2.09,27,3.14,2.17,4.53,0.28,False,,,
+contacted_before x campaign_band,no | 2,8990,21.83,794,8.83,8.26,9.44,0.78,False,,,
+contacted_before x campaign_band,no | 3,4772,11.59,410,8.59,7.83,9.42,0.76,False,,,
+contacted_before x campaign_band,no | 4-5,3837,9.32,283,7.38,6.59,8.25,0.65,False,,,
+contacted_before x campaign_band,no | 6-10,2313,5.62,136,5.88,4.99,6.91,0.52,False,,,
+contacted_before x campaign_band,yes | 1,2851,6.92,809,28.38,26.75,30.06,2.52,False,,,
+contacted_before x campaign_band,yes | 11+,9,0.02,0,0.0,0.0,29.92,0.0,True,,,
+contacted_before x campaign_band,yes | 2,1580,3.84,417,26.39,24.28,28.62,2.34,False,,,
+contacted_before x campaign_band,yes | 3,569,1.38,164,28.82,25.25,32.68,2.56,False,,,
+contacted_before x campaign_band,yes | 4-5,413,1.0,86,20.82,17.18,25.0,1.85,False,,,
+contacted_before x campaign_band,yes | 6-10,203,0.49,23,11.33,7.67,16.43,1.01,False,,,
+poutcome x contact,failure | cellular,3952,9.6,571,14.45,13.39,15.58,1.28,False,,,
+poutcome x contact,failure | telephone,300,0.73,34,11.33,8.22,15.42,1.01,False,,,
+poutcome x contact,nonexistent | cellular,20922,50.8,2454,11.73,11.3,12.17,1.04,False,,,
+poutcome x contact,nonexistent | telephone,14641,35.55,687,4.69,4.36,5.05,0.42,False,,,
+poutcome x contact,success | cellular,1270,3.08,828,65.2,62.53,67.77,5.79,False,,,
+poutcome x contact,success | telephone,103,0.25,66,64.08,54.46,72.68,5.69,False,,,
+age_band x contacted_before,25-29 | no,3879,9.42,454,11.7,10.73,12.75,1.04,False,,,
+age_band x contacted_before,25-29 | yes,722,1.75,212,29.36,26.16,32.79,2.61,False,,,
+age_band x contacted_before,30-39 | no,14688,35.66,1231,8.38,7.94,8.84,0.74,False,,,
+age_band x contacted_before,30-39 | yes,2250,5.46,484,21.51,19.86,23.26,1.91,False,,,
+age_band x contacted_before,40-49 | no,9377,22.77,602,6.42,5.94,6.93,0.57,False,,,
+age_band x contacted_before,40-49 | yes,1149,2.79,232,20.19,17.97,22.61,1.79,False,,,
+age_band x contacted_before,50-59 | no,6069,14.73,483,7.96,7.3,8.67,0.71,False,,,
+age_band x contacted_before,50-59 | yes,793,1.93,214,26.99,24.01,30.18,2.4,False,,,
+age_band x contacted_before,60+ | no,747,1.81,229,30.66,27.46,34.05,2.72,False,,,
+age_band x contacted_before,60+ | yes,446,1.08,243,54.48,49.84,59.05,4.84,False,,,
+age_band x contacted_before,<25 | no,803,1.95,142,17.68,15.2,20.47,1.57,False,,,
+age_band x contacted_before,<25 | yes,265,0.64,114,43.02,37.2,49.04,3.82,False,,,
+job x year,admin. | 2008,6828,16.58,336,4.92,4.43,5.46,0.44,False,,,
+job x year,admin. | 2009,2953,7.17,674,22.82,21.35,24.37,2.03,False,,,
+job x year,admin. | 2010,641,1.56,342,53.35,49.48,57.18,4.74,False,,,
+job x year,blue-collar | 2008,6472,15.71,303,4.68,4.19,5.22,0.42,False,,,
+job x year,blue-collar | 2009,2646,6.42,268,10.13,9.04,11.34,0.9,False,,,
+job x year,blue-collar | 2010,136,0.33,67,49.26,41.0,57.57,4.37,False,,,
+job x year,entrepreneur | 2008,1066,2.59,58,5.44,4.23,6.97,0.48,False,,,
+job x year,entrepreneur | 2009,364,0.88,55,15.11,11.8,19.15,1.34,False,,,
+job x year,entrepreneur | 2010,26,0.06,11,42.31,25.54,61.05,3.76,True,,,
+job x year,housemaid | 2008,824,2.0,27,3.28,2.26,4.73,0.29,False,,,
+job x year,housemaid | 2009,181,0.44,48,26.52,20.62,33.39,2.35,False,,,
+job x year,housemaid | 2010,55,0.13,31,56.36,43.27,68.63,5.0,True,,,
+job x year,management | 2008,2015,4.89,108,5.36,4.46,6.43,0.48,False,,,
+job x year,management | 2009,789,1.92,158,20.03,17.38,22.96,1.78,False,,,
+job x year,management | 2010,120,0.29,62,51.67,42.81,60.42,4.59,False,,,
+job x year,retired | 2008,796,1.93,47,5.9,4.47,7.76,0.52,False,,,
+job x year,retired | 2009,650,1.58,237,36.46,32.85,40.23,3.24,False,,,
+job x year,retired | 2010,274,0.67,150,54.74,48.83,60.53,4.86,False,,,
+job x year,self-employed | 2008,992,2.41,48,4.84,3.67,6.36,0.43,False,,,
+job x year,self-employed | 2009,376,0.91,77,20.48,16.71,24.85,1.82,False,,,
+job x year,self-employed | 2010,53,0.13,24,45.28,32.66,58.55,4.02,True,,,
+job x year,services | 2008,2720,6.6,132,4.85,4.11,5.73,0.43,False,,,
+job x year,services | 2009,1126,2.73,137,12.17,10.39,14.21,1.08,False,,,
+job x year,services | 2010,123,0.3,54,43.9,35.45,52.73,3.9,False,,,
+job x year,student | 2008,193,0.47,14,7.25,4.37,11.81,0.64,False,,,
+job x year,student | 2009,473,1.15,152,32.14,28.09,36.47,2.85,False,,,
+job x year,student | 2010,209,0.51,109,52.15,45.4,58.83,4.63,False,,,
+job x year,technician | 2008,4874,11.83,229,4.7,4.14,5.33,0.42,False,,,
+job x year,technician | 2009,1552,3.77,334,21.52,19.55,23.63,1.91,False,,,
+job x year,technician | 2010,317,0.77,167,52.68,47.19,58.11,4.68,False,,,
+job x year,unemployed | 2008,662,1.61,24,3.63,2.45,5.34,0.32,False,,,
+job x year,unemployed | 2009,266,0.65,73,27.44,22.43,33.1,2.44,False,,,
+job x year,unemployed | 2010,86,0.21,47,54.65,44.16,64.75,4.85,True,,,
+job x year,unknown | 2008,248,0.6,13,5.24,3.09,8.76,0.47,False,,,
+job x year,unknown | 2009,64,0.16,15,23.44,14.75,35.13,2.08,True,,,
+job x year,unknown | 2010,18,0.04,9,50.0,29.03,70.97,4.44,True,,,
+contact x year,cellular | 2008,13976,33.93,800,5.72,5.35,6.12,0.51,False,,,
+contact x year,cellular | 2009,10498,25.49,2090,19.91,19.16,20.68,1.77,False,,,
+contact x year,cellular | 2010,1670,4.05,963,57.66,55.28,60.01,5.12,False,,,
+contact x year,telephone | 2008,13714,33.3,539,3.93,3.62,4.27,0.35,False,,,
+contact x year,telephone | 2009,942,2.29,138,14.65,12.54,17.05,1.3,False,,,
+contact x year,telephone | 2010,388,0.94,110,28.35,24.1,33.03,2.52,False,,,

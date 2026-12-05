@@ -144,8 +144,8 @@
 - **Type:** integer · **Units:** days
 - **Meaning:** Days since the client was last contacted in a **previous** campaign.
 - **Observed range:** 0 – 27 for real values (1,515 rows), otherwise `999`.
-- **Special values:** **`999` = client was not previously contacted** (39,673 rows, 96.3%). This is a sentinel, not a real number — do **not** use it as numeric as-is (it would dominate scaling/means). Suggested handling: a binary flag `was_contacted_before = pdays != 999`, plus `pdays` set to NaN/capped for the 999 rows.
-- **Consistency note:** 4,110 rows have `pdays = 999` but `poutcome = failure` (and `previous > 0`). So `999` does not perfectly mean "never contacted"; `previous`/`poutcome` are the more reliable signals.
+- **Special values:** **`999` = client was not previously contacted** according to the UCI description (39,673 rows, 96.3%) — in this file that is not exactly true, see the consistency note below. This is a sentinel, not a real number — do **not** use it as numeric as-is (it would dominate scaling/means). Suggested handling: a binary flag `pdays_recorded = pdays != 999`, plus `pdays` set to NaN/capped for the 999 rows. (Earlier draft called this flag `was_contacted_before` — that name is wrong, see the consistency note and the derived-flags table below.)
+- **Consistency note:** 4,110 rows have `pdays = 999` but `poutcome = failure` (and `previous > 0`). So `999` does not perfectly mean "never contacted"; `previous`/`poutcome` are the more reliable signals. A real `pdays` exists for 1,515 rows: 1,373 `success` + 142 `failure` — so `pdays != 999` is close to `poutcome = success`.
 - **Pre-call?** ✅ Yes.
 
 ### `previous`
@@ -159,7 +159,7 @@
 - **Type:** categorical (nominal), 3 levels
 - **Meaning:** Outcome of the previous marketing campaign.
 - **Categories (count):** `nonexistent` (35,563), `failure` (4,252), `success` (1,373).
-- **Special values:** `nonexistent` = no previous campaign for this client (not a missing value). Strongest pre-call signal: 65.1% of `success` clients subscribed vs 11.3% overall.
+- **Special values:** `nonexistent` = no previous campaign for this client (not a missing value). Strongest pre-call signal: 65.1% of `success` clients subscribed vs 11.3% overall (raw; 25.4% after adjusting for the year mix — still the strongest, DA-07). Note: `failure` (14.2% raw) is **below** `nonexistent` inside every year — see `reports/findings/customer_segments.md` §4.3.
 - **Pre-call?** ✅ Yes.
 
 ## 4. Social and economic context
@@ -176,7 +176,7 @@
 > | `emp.var.rate` – `cons.price.idx` | 0.78 |
 > | `cons.price.idx` – `euribor3m` | 0.69 |
 >
-> Correlation with `y` (yes = 1): `nr.employed` −0.35, `euribor3m` −0.31, `emp.var.rate` −0.30, `cons.price.idx` −0.14, `cons.conf.idx` +0.05. Calls made in "worse" economic periods (lower rates, fewer employed) converted better.
+> Correlation with `y` (yes = 1): `nr.employed` −0.35, `euribor3m` −0.31, `emp.var.rate` −0.30, `cons.price.idx` −0.14, `cons.conf.idx` +0.05. Calls made in "worse" economic periods (lower rates, fewer employed) converted better — but inside each year these correlations are close to zero (DA-06), so they mostly reflect *when* the call was made, not a causal effect. See `reports/findings/economic_analysis.md`.
 
 ### `emp.var.rate`
 - **Type:** float · **Units:** percent (quarterly indicator)
@@ -229,15 +229,24 @@
 | Issue | Columns | Rows | Suggested action |
 |---|---|---:|---|
 | `"unknown"` used as missing | `job`, `marital`, `education`, `default`, `housing`, `loan` | 330 / 80 / 1,731 / 8,597 / 990 / 990 | Keep `unknown` as its own category (it can be informative), or impute; decide per model. |
-| Sentinel `999` | `pdays` | 39,673 | Create `was_contacted_before` flag; don't treat 999 as a number. |
+| Sentinel `999` | `pdays` | 39,673 | Create `pdays_recorded` flag (not "contacted before"); don't treat 999 as a number. |
 | Leakage | `duration` | all | Drop for pre-call models. |
-| Exact duplicate rows | all | 12 | Drop in cleaning. |
+| Exact duplicate rows | all | 12 | Keep/drop decision with Aisana (see DA-01). |
 | Near-constant | `default` (`yes` = 3) | — | Consider binary `default_unknown` instead. |
 | Highly correlated macro features | `emp.var.rate`, `euribor3m`, `nr.employed` | — | Check correlation/VIF; keep one or two for linear models. |
 | Rare categories | `education = illiterate` (18) | — | Merge with `basic.4y` or "other". |
 | Time drift / uneven sampling | `month` (+ derived year) | — | 67% of rows are 2008; `yes` rate 4.8% → 52.1% by 2010; some month–year cells empty. Use a time-based hold-out as an extra check. |
 
 **Reference:** A. Kataev, *UCI Bank Marketing Dataset, Part 1: Exploratory Data Analysis* (Medium). Same file as ours; year split and correlation figures were re-checked on our copy of the data.
+
+## Derived flags — agreed names (use these in all workstreams)
+
+| Name | Definition | Rows = 1 / yes | Meaning | Note |
+|---|---|---:|---|---|
+| `contacted_before` | `previous > 0` | 5,625 | client was contacted in an earlier campaign | Same as `poutcome != nonexistent`. Year-adjusted it is **not** a positive signal by itself (DA-07). |
+| `pdays_recorded` | `pdays != 999` | 1,515 | a day count since last contact exists | ≈ `poutcome = success` (1,373 of 1,515). **Not** the same as `contacted_before`. |
+| `default_unknown` | `default == "unknown"` | 8,597 | credit-default status not known | Replaces the 3-level `default` (DA-05 C2). |
+| `year` | derived from row order (`src/analysis/time_utils.py`) | — | 2008 / 2009 / 2010 | Analysis and time-based validation only — **not** a model feature. |
 
 ## If the team uses `bank-full.csv` instead
 
