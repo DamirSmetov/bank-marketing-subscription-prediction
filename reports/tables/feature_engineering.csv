@@ -1,0 +1,9 @@
+variant,window,roc_auc,pr_auc
+baseline (month one-hot),train 0%-60% / val 60%-80%,0.485,0.099
+baseline (month one-hot),train 0%-70% / val 70%-80%,0.659,0.203
++ new features,train 0%-60% / val 60%-80%,0.483,0.098
++ new features,train 0%-70% / val 70%-80%,0.662,0.209
+month cyclic,train 0%-60% / val 60%-80%,0.467,0.097
+month cyclic,train 0%-70% / val 70%-80%,0.469,0.121
+without macro features,train 0%-60% / val 60%-80%,0.64,0.189
+without macro features,train 0%-70% / val 70%-80%,0.664,0.21

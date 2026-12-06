@@ -40,3 +40,15 @@ encoding:
 # Для деревьев масштабирование не нужно (none).
 scaling:
   method: standard
+
+# Feature engineering (#15). Все признаки считаются только из данных, известных ДО звонка.
+#   month_encoding: onehot — month как обычная категория (по умолчанию: на проверке работает лучше)
+#                   cyclic — month → month_sin, month_cos
+#   add: новые признаки (список в src/features/engineering.py). По умолчанию пусто:
+#        на валидации они не улучшили модель (см. reports/findings/feature_engineering.md),
+#        но доступны для экспериментов ML-части.
+#   use_macro: false — убрать макроэкономические признаки (эксперимент «с ними и без них»)
+features:
+  month_encoding: onehot
+  add: []
+  use_macro: true
