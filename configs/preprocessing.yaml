@@ -52,3 +52,10 @@ features:
   month_encoding: onehot
   add: []
   use_macro: true
+
+# PCA (#16) — необязательный последний шаг pipeline (только для линейных моделей и KNN).
+#   enabled: true/false
+#   n_components: доля объяснённой дисперсии (0 < x < 1) или целое число компонент
+pca:
+  enabled: false
+  n_components: 0.95

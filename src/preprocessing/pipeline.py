@@ -1,4 +1,4 @@
-"""Полный preprocessing pipeline (EPIC 2, #13–#15).
+"""Полный preprocessing pipeline (EPIC 2, #13–#16).
 
 Запуск:  python -m src.preprocessing.pipeline
 Результат: reports/tables/feature_names.csv и models/preprocessor.joblib (не в git)
@@ -23,6 +23,7 @@ from sklearn.preprocessing import MinMaxScaler, OneHotEncoder, OrdinalEncoder, R
 from src.config import PROJECT_ROOT, load_config
 from src.data.load import load_raw, split_xy
 from src.features.engineering import FeatureEngineer
+from src.features.pca import make_pca
 from src.preprocessing.cleaning import build_cleaning_steps, drop_duplicates
 from src.preprocessing.outliers import build_outlier_step
 
@@ -86,7 +87,7 @@ def build_column_transformer(numerical, categorical, flags=None, encoding="oneho
 
 def build_preprocessor(cfg: dict | None = None, data_cfg: dict | None = None) -> Pipeline:
     """Собирает весь preprocessing:
-    unknown → pdays → выбросы → новые признаки → кодирование + масштабирование.
+    unknown → pdays → выбросы → новые признаки → кодирование + масштабирование → (PCA).
 
     Возвращает sklearn Pipeline, у которого fit() вызывается только на train.
     Выход — pandas DataFrame с понятными именами колонок.
@@ -113,12 +114,16 @@ def build_preprocessor(cfg: dict | None = None, data_cfg: dict | None = None) ->
         min_frequency=cfg["encoding"]["min_frequency"],
         scaling=cfg["scaling"]["method"],
     )
-    pipe = Pipeline([
+    steps = [
         *build_cleaning_steps(cfg),
         build_outlier_step(cfg),
         ("features", engineer),
         ("columns", columns),
-    ])
+    ]
+    pca_cfg = cfg.get("pca") or {}
+    if pca_cfg.get("enabled", False):
+        steps.append(("pca", make_pca(pca_cfg.get("n_components", 0.95))))
+    pipe = Pipeline(steps)
     return pipe.set_output(transform="pandas")
 
 
