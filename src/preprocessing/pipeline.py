@@ -1,4 +1,4 @@
-"""Полный preprocessing pipeline (EPIC 2, #13–#14).
+"""Полный preprocessing pipeline (EPIC 2, #13–#15).
 
 Запуск:  python -m src.preprocessing.pipeline
 Результат: reports/tables/feature_names.csv и models/preprocessor.joblib (не в git)
@@ -22,6 +22,7 @@ from sklearn.preprocessing import MinMaxScaler, OneHotEncoder, OrdinalEncoder, R
 
 from src.config import PROJECT_ROOT, load_config
 from src.data.load import load_raw, split_xy
+from src.features.engineering import FeatureEngineer
 from src.preprocessing.cleaning import build_cleaning_steps, drop_duplicates
 from src.preprocessing.outliers import build_outlier_step
 
@@ -70,13 +71,13 @@ def feature_lists(data_cfg: dict | None = None) -> tuple[list[str], list[str]]:
     return numerical, categorical
 
 
-def build_column_transformer(numerical, categorical, encoding="onehot",
+def build_column_transformer(numerical, categorical, flags=None, encoding="onehot",
                              min_frequency=0.001, scaling="standard") -> ColumnTransformer:
     return ColumnTransformer(
         transformers=[
             ("num", make_scaler(scaling), numerical),
             ("cat", make_encoder(encoding, min_frequency), categorical),
-            ("flags", "passthrough", BINARY_FLAGS),
+            ("flags", "passthrough", flags if flags is not None else BINARY_FLAGS),
         ],
         remainder="drop",                      # всё остальное (в т.ч. duration) не попадает в модель
         verbose_feature_names_out=False,
@@ -84,16 +85,30 @@ def build_column_transformer(numerical, categorical, encoding="onehot",
 
 
 def build_preprocessor(cfg: dict | None = None, data_cfg: dict | None = None) -> Pipeline:
-    """Собирает весь preprocessing: unknown → pdays → выбросы → кодирование + масштабирование.
+    """Собирает весь preprocessing:
+    unknown → pdays → выбросы → новые признаки → кодирование + масштабирование.
 
     Возвращает sklearn Pipeline, у которого fit() вызывается только на train.
     Выход — pandas DataFrame с понятными именами колонок.
     """
     cfg = cfg or load_config("preprocessing.yaml")
     numerical, categorical = feature_lists(data_cfg)
+
+    feat_cfg = cfg.get("features") or {}
+    if not feat_cfg.get("use_macro", True):
+        macro = set((data_cfg or load_config())["macro_columns"])
+        numerical = [c for c in numerical if c not in macro]
+    engineer = FeatureEngineer(add=feat_cfg.get("add") or [],
+                               month_encoding=feat_cfg.get("month_encoding", "onehot"))
+    numerical = numerical + engineer.new_numeric()
+    flags = BINARY_FLAGS + engineer.new_flags()
+    if engineer.month_encoding == "cyclic":
+        categorical = [c for c in categorical if c != "month"]
+
     columns = build_column_transformer(
         numerical,
         categorical,
+        flags=flags,
         encoding=cfg["encoding"]["method"],
         min_frequency=cfg["encoding"]["min_frequency"],
         scaling=cfg["scaling"]["method"],
@@ -101,6 +116,7 @@ def build_preprocessor(cfg: dict | None = None, data_cfg: dict | None = None) ->
     pipe = Pipeline([
         *build_cleaning_steps(cfg),
         build_outlier_step(cfg),
+        ("features", engineer),
         ("columns", columns),
     ])
     return pipe.set_output(transform="pandas")
