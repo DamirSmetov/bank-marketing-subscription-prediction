@@ -49,3 +49,6 @@ Setup:
 | DE-05 Encoding + scaling (full preprocessor) | `python -m src.preprocessing.pipeline` | `src/preprocessing/pipeline.py`, `reports/tables/feature_names.csv`, `models/preprocessor.joblib` (not committed) |
 | DE-06 Feature engineering | `python -m src.features.evaluate` | `src/features/engineering.py`, `reports/findings/feature_engineering.md`, `reports/tables/feature_engineering.csv` |
 | DE-07 PCA (optional step) | `python -m src.features.pca` | `reports/findings/pca_analysis.md`, `reports/figures/pca_explained_variance.png`, `reports/tables/pca_*.csv` |
+| DE-08 Pipeline validation | `python -m src.preprocessing.validate` | `reports/findings/pipeline_validation.md` |
+
+Full description of the data pipeline (steps, config, decisions, leakage protection): [`docs/data_pipeline.md`](docs/data_pipeline.md).
