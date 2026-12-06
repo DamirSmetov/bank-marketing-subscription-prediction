@@ -26,3 +26,17 @@ outliers:
   iqr_k: 1.5
   columns:
     campaign: [null, 0.99]
+
+# Кодирование категорий (#13)
+#   onehot  — для линейных моделей и KNN
+#   ordinal — для деревьев (Decision Tree, Random Forest, Gradient Boosting)
+# Категории реже min_frequency (доля строк train) объединяются в одну «infrequent»
+# (например default = yes — 3 строки, education = illiterate — 18 строк).
+encoding:
+  method: onehot
+  min_frequency: 0.001
+
+# Масштабирование числовых признаков (#14): standard | robust | minmax | none
+# Для деревьев масштабирование не нужно (none).
+scaling:
+  method: standard

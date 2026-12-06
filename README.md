@@ -46,3 +46,4 @@ Setup:
 | DE-02 Data quality | `python -m src.data.quality` | `reports/findings/data_quality.md`, `reports/tables/data_quality.csv` |
 | DE-03 Cleaning (duplicates, unknown, pdays) | `python -m src.preprocessing.cleaning` | `src/preprocessing/cleaning.py`, `configs/preprocessing.yaml`, `data/interim/bank_clean.csv` (not committed) |
 | DE-04 Outlier treatment | `python -m src.preprocessing.outliers` | `reports/findings/outlier_treatment.md`, `reports/tables/outlier_bounds.csv` |
+| DE-05 Encoding + scaling (full preprocessor) | `python -m src.preprocessing.pipeline` | `src/preprocessing/pipeline.py`, `reports/tables/feature_names.csv`, `models/preprocessor.joblib` (not committed) |
