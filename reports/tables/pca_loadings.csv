@@ -1,0 +1,16 @@
+component,feature,loading
+PC1,emp.var.rate,0.507
+PC1,euribor3m,0.498
+PC1,nr.employed,0.429
+PC1,cons.price.idx,0.357
+PC1,previous,-0.267
+PC2,cons.conf.idx,0.68
+PC2,age,0.385
+PC2,cons.price.idx,-0.298
+PC2,campaign,-0.277
+PC2,month_jul,-0.21
+PC3,pdays,0.695
+PC3,previous,0.505
+PC3,age,0.311
+PC3,nr.employed,0.235
+PC3,euribor3m,0.142
