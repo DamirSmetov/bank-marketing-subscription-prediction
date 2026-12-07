@@ -1,0 +1,13 @@
+model,variant,holdout_rows,pooled_roc_auc,within_year_roc_auc,within_month_roc_auc,months_used
+Logistic Regression,without macro,10755,0.7575,0.6151,0.5658,24
+Logistic Regression,with macro,10755,0.7875,0.6328,0.568,24
+Logistic Regression,"with macro, monthly euribor",10755,0.7875,0.6325,0.5679,24
+Logistic Regression,calendar placebo,10755,0.7842,0.6263,0.5632,24
+HistGradientBoosting,without macro,10755,0.7727,0.6345,0.5715,24
+HistGradientBoosting,with macro,10755,0.8026,0.6607,0.5991,24
+HistGradientBoosting,"with macro, monthly euribor",10755,0.7967,0.651,0.5759,24
+HistGradientBoosting,calendar placebo,10755,0.7957,0.6496,0.5694,24
+XGBoost,without macro,10755,0.7729,0.6299,0.5654,24
+XGBoost,with macro,10755,0.7997,0.6537,0.5938,24
+XGBoost,"with macro, monthly euribor",10755,0.793,0.644,0.5709,24
+XGBoost,calendar placebo,10755,0.7927,0.6427,0.5679,24

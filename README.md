@@ -91,6 +91,9 @@ Run from the repository root:
 | DA-05 Categorical distributions | `python -m src.analysis.categorical_eda` | `reports/findings/categorical_eda.md`, `reports/figures/categorical_distributions/`, `reports/tables/categorical_*.csv` |
 | DA-06 Economic indicators | `python -m src.analysis.economic_analysis` | `reports/findings/economic_analysis.md`, `reports/figures/economic_correlations.png`, `reports/tables/economic_*.csv` |
 | DA-07 Customer segments | `python -m src.analysis.customer_segments` | `reports/findings/customer_segments.md`, `reports/figures/customer_segments/`, `reports/tables/customer_segments.csv` |
+| DA-08 Economic factors vs research questions | `python -m src.analysis.economic_interpretation` | `reports/findings/economic_interpretation.md`, `reports/figures/economic_interpretation.png`, `reports/tables/economic_interpretation_*.csv` |
+| DA-09 Statistical significance | `python -m src.analysis.statistical_analysis` | `reports/findings/statistical_analysis.md`, `reports/figures/statistical_effects.png`, `reports/tables/statistical_tests*.csv` |
+| DA-10 Models with vs without macro | `python -m src.analysis.economic_feature_comparison` | `reports/findings/economic_feature_comparison.md`, `reports/figures/economic_feature_comparison.png`, `reports/tables/economic_feature_comparison*.csv` |
 
 `src/analysis/time_utils.py` derives the call year from row order (the file is sorted by date; a new year starts when the month goes backwards). The year is an analysis helper for time-based checks, **not** a model feature.
 

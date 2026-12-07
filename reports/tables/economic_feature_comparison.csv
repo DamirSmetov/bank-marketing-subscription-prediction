@@ -1,0 +1,37 @@
+split,evaluated_on,model,variant,train_rows,eval_rows,positive_rate,average_precision,roc_auc,top10_k,precision_top10,recall_top10,lift_top10,hits_at_200,precision_at_200,lift_at_200
+random,validation,Logistic Regression,without macro,30421,7455,0.1127,0.389,0.7527,746,0.4464,0.3964,3.9616,,,
+random,validation,Logistic Regression,with macro,30421,7455,0.1127,0.4239,0.7805,746,0.4718,0.419,4.1877,,,
+random,validation,Logistic Regression,calendar placebo,30421,7455,0.1127,0.426,0.7784,746,0.4718,0.419,4.1877,,,
+random,validation,Logistic Regression,"with macro, monthly euribor",30421,7455,0.1127,0.4247,0.7805,746,0.4705,0.4179,4.1758,,,
+random,validation,HistGradientBoosting,without macro,30421,7455,0.1127,0.4082,0.7674,746,0.4718,0.419,4.1877,,,
+random,validation,HistGradientBoosting,with macro,30421,7455,0.1127,0.448,0.7932,746,0.496,0.4405,4.4018,,,
+random,validation,HistGradientBoosting,calendar placebo,30421,7455,0.1127,0.4447,0.7883,746,0.4853,0.431,4.3066,,,
+random,validation,HistGradientBoosting,"with macro, monthly euribor",30421,7455,0.1127,0.4437,0.7884,746,0.4839,0.4298,4.2947,,,
+random,validation,XGBoost,without macro,30421,7455,0.1127,0.4058,0.769,746,0.4638,0.4119,4.1163,,,
+random,validation,XGBoost,with macro,30421,7455,0.1127,0.4489,0.792,746,0.496,0.4405,4.4018,,,
+random,validation,XGBoost,calendar placebo,30421,7455,0.1127,0.4483,0.7877,746,0.496,0.4405,4.4018,,,
+random,validation,XGBoost,"with macro, monthly euribor",30421,7455,0.1127,0.4445,0.7871,746,0.492,0.4369,4.3661,,,
+random,test,Logistic Regression,without macro,30421,3300,0.1127,0.4097,0.7681,330,0.4667,0.414,4.1398,112.0,0.56,4.9677
+random,test,Logistic Regression,with macro,30421,3300,0.1127,0.4533,0.8035,330,0.5121,0.4543,4.543,112.0,0.56,4.9677
+random,test,Logistic Regression,calendar placebo,30421,3300,0.1127,0.4471,0.7974,330,0.4848,0.4301,4.3011,111.0,0.555,4.9234
+random,test,Logistic Regression,"with macro, monthly euribor",30421,3300,0.1127,0.4538,0.8033,330,0.5152,0.457,4.5699,115.0,0.575,5.1008
+random,test,HistGradientBoosting,without macro,30421,3300,0.1127,0.4481,0.7842,330,0.5182,0.4597,4.5968,117.0,0.585,5.1895
+random,test,HistGradientBoosting,with macro,30421,3300,0.1127,0.5077,0.8236,330,0.5394,0.4785,4.7849,122.0,0.61,5.4113
+random,test,HistGradientBoosting,calendar placebo,30421,3300,0.1127,0.4957,0.8125,330,0.5242,0.4651,4.6505,119.0,0.595,5.2782
+random,test,HistGradientBoosting,"with macro, monthly euribor",30421,3300,0.1127,0.4952,0.8152,330,0.5242,0.4651,4.6505,118.0,0.59,5.2339
+random,test,XGBoost,without macro,30421,3300,0.1127,0.4432,0.7816,330,0.5152,0.457,4.5699,118.0,0.59,5.2339
+random,test,XGBoost,with macro,30421,3300,0.1127,0.4913,0.817,330,0.5394,0.4785,4.7849,113.0,0.565,5.0121
+random,test,XGBoost,calendar placebo,30421,3300,0.1127,0.4837,0.804,330,0.5273,0.4677,4.6774,118.0,0.59,5.2339
+random,test,XGBoost,"with macro, monthly euribor",30421,3300,0.1127,0.484,0.8063,330,0.5364,0.4758,4.7581,119.0,0.595,5.2782
+time 60%→80%,next period,Logistic Regression,without macro,24705,8235,0.1107,0.1886,0.6403,824,0.2342,0.2116,2.1149,,,
+time 60%→80%,next period,Logistic Regression,with macro,24705,8235,0.1107,0.0993,0.4845,824,0.0498,0.045,0.4493,,,
+time 60%→80%,next period,HistGradientBoosting,without macro,24705,8235,0.1107,0.1004,0.4868,824,0.0619,0.0559,0.5589,,,
+time 60%→80%,next period,HistGradientBoosting,with macro,24705,8235,0.1107,0.0974,0.4542,824,0.0825,0.0746,0.7452,,,
+time 60%→80%,next period,XGBoost,without macro,24705,8235,0.1107,0.0906,0.4417,824,0.0473,0.0428,0.4274,,,
+time 60%→80%,next period,XGBoost,with macro,24705,8235,0.1107,0.0943,0.4401,824,0.0631,0.057,0.5698,,,
+time 80%→100%,next period,Logistic Regression,without macro,32940,8236,0.3083,0.5002,0.7032,824,0.5182,0.1682,1.6809,,,
+time 80%→100%,next period,Logistic Regression,with macro,32940,8236,0.3083,0.5081,0.6964,824,0.6371,0.2068,2.0667,,,
+time 80%→100%,next period,HistGradientBoosting,without macro,32940,8236,0.3083,0.4553,0.6671,824,0.4806,0.156,1.5589,,,
+time 80%→100%,next period,HistGradientBoosting,with macro,32940,8236,0.3083,0.4261,0.6345,824,0.483,0.1568,1.5668,,,
+time 80%→100%,next period,XGBoost,without macro,32940,8236,0.3083,0.4742,0.6802,824,0.5231,0.1698,1.6967,,,
+time 80%→100%,next period,XGBoost,with macro,32940,8236,0.3083,0.4478,0.6496,824,0.5182,0.1682,1.6809,,,
