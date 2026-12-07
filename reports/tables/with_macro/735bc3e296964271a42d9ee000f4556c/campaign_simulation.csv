@@ -1,0 +1,2 @@
+selection_id,candidate,pool_size,pool_positives,pool_positive_rate,validation_threshold,top_k_above_threshold,random_subscriptions_p025,random_subscriptions_p975,k,top_k_observed_positives,precision_at_k,recall_at_k,lift_at_k,random_expected_positives_at_k
+735bc3e296964271a42d9ee000f4556c,XGBoost / initial,3300,372,0.11272727272727273,0.18143457174301147,200,14,32,200,115,0.575,0.30913978494623656,5.100806451612903,22.545454545454547

@@ -1,4 +1,4 @@
-"""Evaluate and report a prior-based baseline on chronological validation data."""
+"""Evaluate and report a prior-based baseline on stratified validation data."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from pathlib import Path
 from sklearn.dummy import DummyClassifier
 
 from src.config import PROJECT_ROOT, load_config
-from src.modeling.evaluation import evaluate_binary
+from src.modeling.evaluation import PROTOCOL, evaluate_binary, experiment_context_id
 from src.modeling.split import load_modeling_split
 
 
@@ -57,9 +57,8 @@ def _save_findings(path: Path, row: ResultRow) -> None:
 {marker}
 
 `DummyClassifier(strategy="prior")` was fitted on {row['train_rows']:,}
-training rows ({row['train_start']} through {row['train_end']}) and evaluated on
-{row['validation_rows']:,} validation rows
-({row['validation_start']} through {row['validation_end']}).
+training rows and evaluated on {row['validation_rows']:,} validation rows.
+Both partitions were sampled using label stratification.
 
 The classifier assigned a constant positive-class score of
 **{row['train_positive_rate']:.4f}**, equal to the training positive rate.
@@ -97,15 +96,13 @@ def run_baseline() -> ResultRow:
 
     metrics = evaluate_binary(validation.y, positive_scores, threshold=THRESHOLD)
     result: ResultRow = {
+        "protocol": PROTOCOL,
+        "context_id": experiment_context_id(),
         "model": "DummyClassifier",
         "strategy": "prior",
         "dataset_sha256": load_config("modeling.yaml")["split"]["raw_sha256"].lower(),
-        "train_start": str(train.period.iloc[0]),
-        "train_end": str(train.period.iloc[-1]),
         "train_rows": len(train.y),
         "train_positive_rate": float(train.y.mean()),
-        "validation_start": str(validation.period.iloc[0]),
-        "validation_end": str(validation.period.iloc[-1]),
         "validation_rows": len(validation.y),
         "validation_positive_rate": float(validation.y.mean()),
         "threshold": THRESHOLD,
@@ -125,8 +122,8 @@ def main() -> None:
     """Run the baseline and print a compact validation summary."""
     row = run_baseline()
     print(f"Baseline run: {row['run_id']}")
+    print(f"Validation PR-AUC (Average Precision): {row['average_precision']:.4f}")
     print(f"Validation ROC-AUC: {row['roc_auc']:.4f}")
-    print(f"Validation Average Precision: {row['average_precision']:.4f}")
     print(f"Metrics: {CSV_PATH.relative_to(PROJECT_ROOT)}")
     print(f"Findings: {REPORT_PATH.relative_to(PROJECT_ROOT)}")
 
