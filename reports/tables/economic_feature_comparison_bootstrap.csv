@@ -1,0 +1,4 @@
+split,model,delta_ap,delta_ap_low,delta_ap_high,delta_precision_top10,delta_precision_top10_low,delta_precision_top10_high,n_boot
+random,Logistic Regression,0.0436,0.0155,0.0733,0.0455,-0.0061,0.0848,2000
+random,HistGradientBoosting,0.0595,0.034,0.0866,0.0212,-0.0152,0.0576,2000
+random,XGBoost,0.0481,0.0243,0.0725,0.0242,-0.0152,0.0545,2000

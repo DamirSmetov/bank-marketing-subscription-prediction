@@ -1,0 +1,37 @@
+split,evaluated_on,model,variant,share_2009_2010_in_top10_pct,share_2009_2010_in_eval_pct,jaccard_top10_vs_without_macro
+random,validation,Logistic Regression,without macro,97.185,32.77,1.0
+random,validation,Logistic Regression,with macro,100.0,32.77,0.5256
+random,validation,Logistic Regression,calendar placebo,99.5979,32.77,0.5923
+random,validation,Logistic Regression,"with macro, monthly euribor",100.0,32.77,0.5271
+random,validation,HistGradientBoosting,without macro,97.9893,32.77,1.0
+random,validation,HistGradientBoosting,with macro,98.5255,32.77,0.667
+random,validation,HistGradientBoosting,calendar placebo,98.5255,32.77,0.6541
+random,validation,HistGradientBoosting,"with macro, monthly euribor",98.5255,32.77,0.6745
+random,validation,XGBoost,without macro,97.8552,32.77,1.0
+random,validation,XGBoost,with macro,98.6595,32.77,0.6633
+random,validation,XGBoost,calendar placebo,98.6595,32.77,0.6802
+random,validation,XGBoost,"with macro, monthly euribor",98.6595,32.77,0.6764
+random,test,Logistic Regression,without macro,95.1515,32.0606,1.0
+random,test,Logistic Regression,with macro,99.697,32.0606,0.5138
+random,test,Logistic Regression,calendar placebo,98.7879,32.0606,0.5865
+random,test,Logistic Regression,"with macro, monthly euribor",99.697,32.0606,0.5138
+random,test,HistGradientBoosting,without macro,96.9697,32.0606,1.0
+random,test,HistGradientBoosting,with macro,98.1818,32.0606,0.6625
+random,test,HistGradientBoosting,calendar placebo,98.1818,32.0606,0.6625
+random,test,HistGradientBoosting,"with macro, monthly euribor",98.1818,32.0606,0.6709
+random,test,XGBoost,without macro,96.9697,32.0606,1.0
+random,test,XGBoost,with macro,98.1818,32.0606,0.6794
+random,test,XGBoost,calendar placebo,98.1818,32.0606,0.7054
+random,test,XGBoost,"with macro, monthly euribor",98.1818,32.0606,0.6967
+time 60%→80%,next period,Logistic Regression,without macro,81.1893,63.8494,1.0
+time 60%→80%,next period,Logistic Regression,with macro,0.0,63.8494,0.0878
+time 60%→80%,next period,HistGradientBoosting,without macro,8.2524,63.8494,1.0
+time 60%→80%,next period,HistGradientBoosting,with macro,64.6845,63.8494,0.0892
+time 60%→80%,next period,XGBoost,without macro,0.6068,63.8494,1.0
+time 60%→80%,next period,XGBoost,with macro,57.0388,63.8494,0.1959
+time 80%→100%,next period,Logistic Regression,without macro,100.0,100.0,1.0
+time 80%→100%,next period,Logistic Regression,with macro,100.0,100.0,0.3631
+time 80%→100%,next period,HistGradientBoosting,without macro,100.0,100.0,1.0
+time 80%→100%,next period,HistGradientBoosting,with macro,100.0,100.0,0.5665
+time 80%→100%,next period,XGBoost,without macro,100.0,100.0,1.0
+time 80%→100%,next period,XGBoost,with macro,100.0,100.0,0.5023
