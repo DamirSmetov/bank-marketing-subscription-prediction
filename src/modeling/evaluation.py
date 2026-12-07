@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
+import json
+from hashlib import sha256
+from pathlib import Path
+
 import numpy as np
+import pandas as pd
 from numpy.typing import ArrayLike
 from sklearn.metrics import (
     accuracy_score,
@@ -13,6 +18,50 @@ from sklearn.metrics import (
     recall_score,
     roc_auc_score,
 )
+
+
+from src.config import PROJECT_ROOT, load_config
+
+
+PROTOCOL = "stratified_random"
+REPORT_PATH = PROJECT_ROOT / "reports" / "findings" / "modeling_results.md"
+
+
+def experiment_context_id() -> str:
+    """Identify matching dataset, split, preprocessing, and tuning settings."""
+    configs = (
+        "data.yaml",
+        "modeling.yaml",
+        "preprocessing.yaml",
+        "tuning/initial_candidates.yaml",
+    )
+    settings = {"protocol": PROTOCOL, **{name: load_config(name) for name in configs}}
+    return sha256(json.dumps(settings, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+
+
+def append_experiment_results(path: Path, results: pd.DataFrame) -> None:
+    """Append completed experiment rows after checking the CSV schema."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    has_content = path.exists() and path.stat().st_size > 0
+    if has_content and not pd.read_csv(path, nrows=0).columns.equals(results.columns):
+        raise ValueError(f"Unexpected CSV columns in {path}.")
+
+    results.to_csv(
+        path,
+        mode="a",
+        header=not has_content,
+        index=False,
+        encoding="utf-8",
+    )
+
+
+def append_modeling_findings(section: str) -> None:
+    """Append a section to the modeling report."""
+    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    has_content = REPORT_PATH.exists() and REPORT_PATH.stat().st_size > 0
+    prefix = "\n\n" if has_content else "# Modeling results\n\n"
+    with REPORT_PATH.open("a", encoding="utf-8") as file:
+        file.write(prefix + section.rstrip() + "\n")
 
 
 def evaluate_binary(

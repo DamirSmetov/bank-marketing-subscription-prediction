@@ -1,10 +1,10 @@
 split:
   raw_sha256: "74adfc578bf77a7ff4bb1ba4a9f8709d9e3c6907342959c2c8416847e0afb4d8"
   start_year: 2008
-  train_end: "2009-04"
-  validation_end: "2009-08"
-  cv_validation_starts:
-    - "2008-07"
-    - "2008-08"
-    - "2008-10"
-    - "2009-03"
+  random_state: 42
+  validation_size: 7455
+  test_size: 3300
+  cv_folds: 4
+
+final_model:
+  use_macro: true
