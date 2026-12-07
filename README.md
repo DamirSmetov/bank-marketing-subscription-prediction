@@ -94,6 +94,12 @@ Run from the repository root:
 | DA-08 Economic factors vs research questions | `python -m src.analysis.economic_interpretation` | `reports/findings/economic_interpretation.md`, `reports/figures/economic_interpretation.png`, `reports/tables/economic_interpretation_*.csv` |
 | DA-09 Statistical significance | `python -m src.analysis.statistical_analysis` | `reports/findings/statistical_analysis.md`, `reports/figures/statistical_effects.png`, `reports/tables/statistical_tests*.csv` |
 | DA-10 Models with vs without macro | `python -m src.analysis.economic_feature_comparison` | `reports/findings/economic_feature_comparison.md`, `reports/figures/economic_feature_comparison.png`, `reports/tables/economic_feature_comparison*.csv` |
+| DA-11 Final model interpretation | `python -m src.analysis.final_model_interpretation` (run after Stage 6b; reads the frozen test outputs and checks them) | `reports/findings/final_model_interpretation.md`, `reports/figures/final_model_interpretation.png`, `reports/tables/final_model_*.csv` |
+| DA-12 Business recommendations | — | `reports/findings/business_recommendations.md` |
+| DA-13 EDA and business report | — | `reports/eda_business_report.md` |
+| DA-14 Final presentation | `npx @marp-team/marp-cli reports/presentation_business.md --pdf --allow-local-files` | `reports/presentation_business.md` (slides source), `reports/presentation_business.pdf` |
+
+`tests/test_business_reports.py` checks that the key numbers in DA-11…DA-14 match the frozen metrics tables and that every linked figure exists.
 
 `src/analysis/time_utils.py` derives the call year from row order (the file is sorted by date; a new year starts when the month goes backwards). The year is an analysis helper for time-based checks, **not** a model feature.
 
