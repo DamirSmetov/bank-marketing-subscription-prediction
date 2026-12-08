@@ -24,7 +24,7 @@
 - **Decision:** before a call is made, decide which clients to call first and how many (charter §1–2).
 - **Allowed information:** only what is known before the call. `duration` (call length) is **excluded** — it is known only after the call (charter §4).
 - **Costs:** a wasted call costs agent time and client goodwill; a missed subscriber costs a deposit. No cost or revenue figures were supplied, so value is expressed in call-cost units.
-- **Research questions** RQ1–RQ8 are in `docs/project_charter.md` §8; short answers are in §9 below.
+- **Research questions:** four questions, RQ1–RQ4, listed in `docs/project_charter.md` §8. RQ1–RQ2 are about the data, RQ3–RQ4 are about the models. Answers are in §9 below.
 
 ---
 
@@ -180,16 +180,45 @@ Sources: `findings/modeling_results.md`, follow-up reports under `findings/with_
 
 ## 9. Answers to the research questions
 
-| RQ | Answer |
-|---|---|
-| 1. Imbalance and its variation | 11.27% overall; 4.8% → 19.5% → 52.1% by year; cellular and previous success higher in every year |
-| 2. Associated client/campaign features | Previous success, age 60+/under 25, retired/student, cellular, university degree up; blue-collar, unknown default, 6+ contacts, previous failure down (year-adjusted) |
-| 3. Macro indicators vs time | Strongly associated, but not separable from time; treat as period context |
-| 4. Do differences survive tests? | Most do (13/15), with 2–4× smaller effects; `housing`, `loan`, "contacted before" do not matter in practice |
-| 5. `duration` inflation | Validation AP +0.21 (0.452 → 0.663); excluded from the primary model |
-| 6. Best model family | Gradient boosting: XGBoost with macro (frozen, AP 0.486) and HistGB without macro (AP 0.448), equal at the 200-call capacity |
-| 7. Attractive, large-enough segments | Previous successes (n = 1,373), retirees (1,720), age 60+ (1,193), students (875); cellular as a channel |
-| 8. Time-aware vs random validation | Random-split results are optimistic; out of time the macro gain disappears and models can fall below random; a future campaign needs out-of-time validation |
+The charter (§8) sets four research questions. Each answer below states the result, the evidence, and the source document.
+
+**RQ1. Which client and campaign features are associated with subscription, and do the associations hold after adjusting for the year?**
+
+*Answer:* yes for most of them, but the effects are 2–4 times smaller than the raw numbers.
+- Higher subscription after year adjustment: previous campaign success (25.4% year-adjusted, 2.25× the base rate), age 60+ and under 25, retirees and students (1.3–1.6×), cellular contact (+4.1 pp), university degree.
+- Lower: blue-collar, `default = unknown`, 6+ contacts in the campaign (−4.7 pp), previous campaign failure.
+- No practical effect: `housing`, `loan`, and "contacted before" on its own.
+- *Method:* chi-square with Cramér's V, Mantel–Haenszel adjustment for year, Holm correction; 13 of 15 contrasts hold (§6, §7; DA-07, DA-09).
+
+**RQ2. How do macro-economic indicators relate to subscription, and can their effect be separated from time?**
+
+*Answer:* they are strongly related, but they cannot be separated from time in this dataset.
+- The five indicators take only 26 values, and the month fully determines them (η² = 1.00); they correlate with each other up to r = 0.97.
+- A plain month counter predicts the monthly subscription rate as well as `euribor3m` (ρ = +0.83 vs −0.84). Inside a year, the link is not significant.
+- In models, a calendar placebo gives 80–86% of the macro gain, and on a later period the gain is −0.09 to +0.01 AP.
+- *Conclusion:* treat the indicators as period markers, not as drivers (§5; DA-06, DA-08, DA-10).
+
+**RQ3. How much does `duration` inflate model quality?**
+
+*Answer:* a lot. Adding `duration` raises validation AP from 0.452 to 0.663 (+0.21) and ROC-AUC from 0.793 to 0.949.
+- `duration` is known only after the call, so this is target leakage. The feature is excluded from every deployable model and is used only in this benchmark (§8; `duration_leakage.md`).
+
+**RQ4. Which model family and imbalance strategy rank clients best with pre-call features, and how stable is the result under random vs time-aware validation?**
+
+*Answer (model):* gradient boosting with class weights.
+- Five models were compared against a dummy baseline (validation AP 0.113): Logistic Regression, Decision Tree, Random Forest, HistGradientBoosting and XGBoost.
+- On the stratified random test: XGBoost with macro reached AP 0.486 and ROC-AUC 0.816; HistGradientBoosting without macro reached AP 0.448 and ROC-AUC 0.784. At the 200-call capacity both are equal: 115 vs 117 subscribers in the top 200 (lift ≈ 5.1).
+
+*Answer (stability):* not stable over time.
+- Random-split results are optimistic, because train and test share the same months.
+- The earlier chronological protocol reached only lift@200 1.16. Out of time, the macro gain disappears, and a model with macro features can fall below random (Logistic Regression: ROC-AUC 0.484).
+- Within one month, ranking quality is modest (ROC-AUC ≈ 0.57–0.60).
+- For a new campaign, the macro-free model is the safer choice, and it must be checked on a new period (§8, §11; `modeling_results.md`, DA-10, DA-11).
+
+**Topics from the first draft of the questions** are answered in other sections:
+- target imbalance over time → §3;
+- statistical tests with effect sizes → method for RQ1–RQ2, §7;
+- attractive segments (previous successes n = 1,373, retirees 1,720, age 60+ 1,193, students 875) → recommendations, §10.
 
 ---
 
