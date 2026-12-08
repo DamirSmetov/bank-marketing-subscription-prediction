@@ -1,5 +1,5 @@
 
-Owner: Aisana (`OAisana`). This document describes how raw data becomes model-ready features.
+Owner: Aisana Orazkulova (`OAisana`). This document describes how raw data becomes model-ready features.
 
 ## 2. How to use
 

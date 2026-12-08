@@ -51,7 +51,7 @@ def test_every_column_has_full_section(text, col):
 def test_duration_flagged_as_leakage(text):
     assert "LEAKAGE" in _summary_rows(text)["duration"]
     sec = _section(text, "duration")
-    assert "❌" in sec and "post-call" in sec.lower()
+    assert "**No" in sec and "post-call" in sec.lower()
 
 
 def test_only_duration_is_leakage(text):

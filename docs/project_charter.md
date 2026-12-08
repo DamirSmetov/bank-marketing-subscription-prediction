@@ -4,7 +4,7 @@
 |---|---|
 | Task ID | P-01 (Sprint 0, workstream PM) |
 | Status | Final (Sprint 6): research questions reduced to four, deliverables match the committed files |
-| Owners | Aidana Zholdasbekova (analysis / business research), Aisana (data preparation), Damir (modeling, team lead) |
+| Owners | Aidana Zholdasbekova (analysis / business research), Aisana Orazkulova (data preparation), Damir Smetov (modeling, team lead) |
 
 > Roles follow the team agreement: the analyst studies the data and explains business meaning; Aisana owns the reproducible preprocessing pipeline; Damir trains models and changes preprocessing only after agreement with Aisana.
 
