@@ -1,4 +1,4 @@
-# Источник данных: UCI Bank Marketing (id=222), файл bank-additional-full.csv
+# UCI Bank Marketing (dataset 222), file bank-additional-full.csv
 raw_path: data/raw/bank-additional-full.csv
 separator: ";"
 target: y
@@ -28,7 +28,7 @@ categorical:
   - day_of_week
   - poutcome
 
-# Утечка: duration известна только после звонка — в основную модель не идёт
+# Known only after the call, so it never goes into the pre-call model.
 leakage_columns:
   - duration
 

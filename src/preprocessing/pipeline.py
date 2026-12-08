@@ -1,18 +1,16 @@
-"""Полный preprocessing pipeline (EPIC 2, #13–#16).
+"""The full preprocessing pipeline.
 
-Запуск:  python -m src.preprocessing.pipeline
-Результат: reports/tables/feature_names.csv и models/preprocessor.joblib (не в git)
+Run: python -m src.preprocessing.pipeline
+Writes reports/tables/feature_names.csv and models/preprocessor.joblib (not in git).
 
-Как использовать в ML-части:
-    from src.preprocessing.pipeline import build_preprocessor
-    pre = build_preprocessor()                    # настройки из configs/preprocessing.yaml
-    X_train_t = pre.fit_transform(X_train)        # fit — ТОЛЬКО на train
+Usage in model code:
+    pre = build_preprocessor()
+    X_train_t = pre.fit_transform(X_train)   # fit on train only
     X_test_t = pre.transform(X_test)
 
-    # или сразу вместе с моделью:
     model = Pipeline([("pre", build_preprocessor()), ("clf", LogisticRegression())])
 
-Перед этим из данных нужно убрать дубликаты (cleaning.drop_duplicates) и отделить y (split_xy).
+Remove duplicates (cleaning.drop_duplicates) and split off y (split_xy) first.
 """
 import joblib
 import pandas as pd
@@ -33,17 +31,17 @@ SCALERS = {
     "minmax": MinMaxScaler,
 }
 
-# Колонки, которые появляются внутри pipeline и уже имеют вид 0/1 — их не масштабируем
+# Columns created inside the pipeline that are already 0/1 and are not scaled.
 BINARY_FLAGS = ["contacted_before"]
 
 
 def make_encoder(method: str = "onehot", min_frequency: float | None = 0.001):
-    """Кодировщик категорий. Неизвестные в test категории не ломают pipeline."""
+    """Category encoder. Categories never seen in training do not break it."""
     if method == "onehot":
         return OneHotEncoder(
             handle_unknown="infrequent_if_exist",
             min_frequency=min_frequency,
-            drop="if_binary",          # contact: cellular/telephone → одна колонка
+            drop="if_binary",
             sparse_output=False,
         )
     if method == "ordinal":
@@ -52,19 +50,19 @@ def make_encoder(method: str = "onehot", min_frequency: float | None = 0.001):
             unknown_value=-1,
             min_frequency=min_frequency,
         )
-    raise ValueError(f"Неизвестный метод кодирования: {method}")
+    raise ValueError(f"Unknown encoding method: {method}")
 
 
 def make_scaler(method: str = "standard"):
     if method == "none":
         return "passthrough"
     if method not in SCALERS:
-        raise ValueError(f"Неизвестный метод масштабирования: {method}")
+        raise ValueError(f"Unknown scaling method: {method}")
     return SCALERS[method]()
 
 
 def feature_lists(data_cfg: dict | None = None) -> tuple[list[str], list[str]]:
-    """Числовые и категориальные признаки модели — без утечки (duration)."""
+    """Numerical and categorical model features, without leakage columns."""
     data_cfg = data_cfg or load_config()
     leakage = set(data_cfg["leakage_columns"])
     numerical = [c for c in data_cfg["numerical"] if c not in leakage]
@@ -80,17 +78,15 @@ def build_column_transformer(numerical, categorical, flags=None, encoding="oneho
             ("cat", make_encoder(encoding, min_frequency), categorical),
             ("flags", "passthrough", flags if flags is not None else BINARY_FLAGS),
         ],
-        remainder="drop",                      # всё остальное (в т.ч. duration) не попадает в модель
+        remainder="drop",  # drops duration and anything else not listed
         verbose_feature_names_out=False,
     )
 
 
 def build_preprocessor(cfg: dict | None = None, data_cfg: dict | None = None) -> Pipeline:
-    """Собирает весь preprocessing:
-    unknown → pdays → выбросы → новые признаки → кодирование + масштабирование → (PCA).
+    """Build the pipeline: unknown, pdays, outliers, extra features, encoding and scaling, optional PCA.
 
-    Возвращает sklearn Pipeline, у которого fit() вызывается только на train.
-    Выход — pandas DataFrame с понятными именами колонок.
+    Fit it on the training set only. The output is a pandas DataFrame with readable column names.
     """
     cfg = cfg or load_config("preprocessing.yaml")
     numerical, categorical = feature_lists(data_cfg)
@@ -131,7 +127,7 @@ def main() -> pd.DataFrame:
     df, _ = drop_duplicates(load_raw())
     X, y = split_xy(df)
 
-    # Демонстрационное хронологическое разбиение 80/20 (финальный split — в ML-части)
+    # Example split by time (80/20). The real split is done in the modeling part.
     n_train = int(len(X) * 0.8)
     X_train, X_test = X.iloc[:n_train], X.iloc[n_train:]
 

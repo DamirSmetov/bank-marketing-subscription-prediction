@@ -1,61 +1,48 @@
-# Настройки очистки данных (EPIC 2, #10–#11)
+# Settings for the preprocessing pipeline (src/preprocessing/pipeline.py).
+# Every step that learns from data is fitted on the training set only.
 
-# Дубликаты удаляются до train/test split
+# Duplicates are removed before the train/test split.
 drop_duplicates: true
 
-# Что делать с 'unknown' в категориальных колонках:
-#   keep — оставить отдельной категорией (по умолчанию: unknown несёт сигнал)
-#   mode — заменить самым частым значением (считается только на train)
-#   nan  — заменить на NaN
+# What to do with "unknown" in categorical columns: keep, mode or nan.
+# "mode" replaces it with the most frequent value seen in training.
 unknown_strategy: keep
-# Можно задать стратегию для отдельных колонок, например:
-# unknown_per_column:
-#   marital: mode
+# Per-column override, for example {marital: mode}.
 unknown_per_column: {}
 
-# pdays = 999 → флаг contacted_before = 0, а само значение заменяется на pdays_fill_value
+# pdays = 999 means "not contacted before". It becomes the flag
+# contacted_before = 0 and the value itself is replaced with this number.
 pdays_fill_value: -1
 
-# Выбросы (#12). Пороги считаются на train (fit) и применяются к test (transform).
-#   method: quantile — границы = квантили; iqr — Q1 - k·IQR, Q3 + k·IQR
-#   columns: {колонка: [нижний квантиль или null, верхний квантиль или null]}
-# age НЕ ограничиваем: все значения валидны, а в поздний период доля клиентов 60+
-# резко растёт и они чаще подписываются (см. reports/findings/outlier_treatment.md).
+# Outlier capping. method: quantile or iqr.
+# columns: {column: [lower quantile or null, upper quantile or null]}
+# Age is not capped on purpose, see reports/findings/outlier_treatment.md.
 outliers:
   method: quantile
   iqr_k: 1.5
   columns:
     campaign: [null, 0.99]
 
-# Кодирование категорий (#13)
-#   onehot  — для линейных моделей и KNN
-#   ordinal — для деревьев (Decision Tree, Random Forest, Gradient Boosting)
-# Категории реже min_frequency (доля строк train) объединяются в одну «infrequent»
-# (например default = yes — 3 строки, education = illiterate — 18 строк).
+# onehot for linear models and KNN, ordinal for tree models.
+# Categories rarer than min_frequency (share of training rows) are merged into one.
 encoding:
   method: onehot
   min_frequency: 0.001
 
-# Масштабирование числовых признаков (#14): standard | robust | minmax | none
-# Для деревьев масштабирование не нужно (none).
+# standard, robust, minmax or none (trees do not need scaling).
 scaling:
   method: standard
 
-# Feature engineering (#15). Все признаки считаются только из данных, известных ДО звонка.
-#   month_encoding: onehot — month как обычная категория (по умолчанию: на проверке работает лучше)
-#                   cyclic — month → month_sin, month_cos
-#   add: новые признаки (список в src/features/engineering.py). По умолчанию пусто:
-#        на валидации они не улучшили модель (см. reports/findings/feature_engineering.md),
-#        но доступны для экспериментов ML-части.
-#   use_macro: false — убрать макроэкономические признаки (эксперимент «с ними и без них»)
+# month_encoding: onehot or cyclic (month_sin, month_cos).
+# add: extra features from src/features/engineering.py. Off by default because
+# they did not help on validation, see reports/findings/feature_engineering.md.
+# use_macro: false drops the five macroeconomic columns.
 features:
   month_encoding: onehot
   add: []
   use_macro: true
 
-# PCA (#16) — необязательный последний шаг pipeline (только для линейных моделей и KNN).
-#   enabled: true/false
-#   n_components: доля объяснённой дисперсии (0 < x < 1) или целое число компонент
+# Optional last step. n_components is a share of variance (0 to 1) or a count.
 pca:
   enabled: false
   n_components: 0.95

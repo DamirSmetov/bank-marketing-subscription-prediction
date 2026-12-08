@@ -1,18 +1,8 @@
-"""Финальная проверка preprocessing pipeline (EPIC 2, #17).
+"""Final checks of the preprocessing pipeline.
 
-Запуск:  python -m src.preprocessing.validate
-Результат: reports/findings/pipeline_validation.md (таблица PASS / FAIL).
-Если хотя бы одна проверка не прошла — скрипт завершается с кодом 1.
-
-Проверки:
-  - в выходе нет утечки (duration, y);
-  - выход train и test имеет одинаковые колонки, без NaN / inf, только числа;
-  - pipeline не использует y (fit с y и без y даёт одно и то же);
-  - transform строки не зависит от других строк (по одной и пачкой — одинаково);
-  - воспроизводимость: два независимых запуска дают одинаковый результат;
-  - сохранение и загрузка через joblib дают тот же результат;
-  - на перемешанных метках модель не лучше случайной (нет скрытой утечки target);
-  - все варианты конфигурации собираются и работают.
+Run: python -m src.preprocessing.validate
+Writes reports/findings/pipeline_validation.md with a PASS/FAIL table
+and exits with code 1 if any check fails.
 """
 import copy
 import sys
@@ -32,7 +22,7 @@ from src.data.load import load_raw, split_xy
 from src.preprocessing.cleaning import drop_duplicates
 from src.preprocessing.pipeline import build_preprocessor
 
-TRAIN_END, VAL_END = 0.7, 0.8      # последние 20% (будущий test) не используются
+TRAIN_END, VAL_END = 0.7, 0.8  # the last 20% (future test set) is not used
 
 
 def _same(a: pd.DataFrame, b: pd.DataFrame) -> bool:
@@ -91,10 +81,10 @@ def check_save_load(pre, X_va) -> tuple[bool, str]:
 
 
 def check_permuted_labels(X_tr, y_tr, X_va, y_va, cfg, n_repeats=10, tol=0.05) -> tuple[bool, str]:
-    """Если модель угадывает перемешанные метки — значит target где-то просачивается в признаки.
+    """A model trained on shuffled labels should do no better than chance.
 
-    Одна перестановка может случайно дать AUC 0.4 или 0.6: валидационное окно короткое,
-    и в нём сильно влияют макро-признаки. Поэтому берём среднее по n_repeats перестановкам.
+    One shuffle alone can land at 0.4 or 0.6 by luck because the validation
+    window is short, so the check uses the mean over several shuffles.
     """
     pre = build_preprocessor(cfg).fit(X_tr)
     Z_tr, Z_va = pre.transform(X_tr), pre.transform(X_va)
@@ -175,21 +165,20 @@ def run_all(X: pd.DataFrame, y: pd.Series, cfg: dict, data_cfg: dict) -> pd.Data
 def build_report(results: pd.DataFrame, n_rows: int) -> str:
     table = "\n".join(
         ["| Check | Status | Details |", "|---|---|---|"]
-        + [f"| {r.check} | {'✅' if r.status == 'PASS' else '❌'} {r.status} | {r.details} |"
-           for r in results.itertuples()]
+        + [f"| {r.check} | {r.status} | {r.details} |" for r in results.itertuples()]
     )
     passed = (results["status"] == "PASS").sum()
     return f"""# Pipeline Validation
 
 Data: `bank-additional-full.csv` after removing duplicates ({n_rows} rows).
-Pipeline is fitted on the first {TRAIN_END:.0%} of rows and checked on rows {TRAIN_END:.0%}–{VAL_END:.0%}.
-The last {1 - VAL_END:.0%} (future test set) is not used.
+The pipeline is fitted on the first {TRAIN_END:.0%} of rows and checked on rows {TRAIN_END:.0%} to {VAL_END:.0%}.
+The last {1 - VAL_END:.0%} (the future test set) is not used.
 
-**Result: {passed} / {len(results)} checks passed.**
+**{passed} of {len(results)} checks passed.**
 
 {table}
 
-Run again with `python -m src.preprocessing.validate`.
+To run it again: `python -m src.preprocessing.validate`.
 """
 
 

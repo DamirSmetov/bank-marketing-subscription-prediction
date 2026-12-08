@@ -1,10 +1,10 @@
-"""Обработка выбросов: ограничение (capping / winsorizing) по порогам из train (EPIC 2, #12).
+"""Outlier capping with thresholds learned from the training set.
 
-Запуск:  python -m src.preprocessing.outliers
-Результат: reports/findings/outlier_treatment.md и reports/tables/outlier_bounds.csv
+Run: python -m src.preprocessing.outliers
+Writes reports/findings/outlier_treatment.md and reports/tables/outlier_bounds.csv
 
-Пороги выучиваются в fit() только на train, а в transform() применяются к любым данным.
-Строки не удаляются — значения за порогом заменяются на сам порог.
+fit() learns the thresholds on train, transform() applies them to any data.
+Rows are never dropped: values beyond a threshold are set to the threshold.
 """
 from pathlib import Path
 
@@ -19,12 +19,11 @@ METHODS = ("quantile", "iqr")
 
 
 class OutlierCapper(BaseEstimator, TransformerMixin):
-    """Ограничивает значения числовых колонок порогами, посчитанными на train.
+    """Cap numeric columns at thresholds learned in fit().
 
-    columns: {колонка: (нижний_квантиль | None, верхний_квантиль | None)}.
-      Для method="quantile" числа — это квантили (например 0.99).
-      Для method="iqr" числа игнорируются, важно только None/не None:
-      None означает «эту сторону не ограничивать».
+    columns maps a column to (lower, upper). With method="quantile" these are
+    quantiles such as 0.99. With method="iqr" only None matters: None means
+    that side is not capped.
     """
 
     def __init__(self, columns: dict | None = None, method: str = "quantile", iqr_k: float = 1.5):
@@ -34,11 +33,11 @@ class OutlierCapper(BaseEstimator, TransformerMixin):
 
     def fit(self, X: pd.DataFrame, y=None):
         if self.method not in METHODS:
-            raise ValueError(f"method должен быть одним из {METHODS}, получено: {self.method}")
+            raise ValueError(f"method must be one of {METHODS}, got {self.method}")
         columns = self.columns or {}
         missing = [c for c in columns if c not in X.columns]
         if missing:
-            raise ValueError(f"В данных нет колонок: {missing}")
+            raise ValueError(f"Columns not found: {missing}")
 
         self.bounds_ = {}
         for col, (low_q, high_q) in columns.items():
@@ -62,7 +61,7 @@ class OutlierCapper(BaseEstimator, TransformerMixin):
         return X
 
     def count_capped(self, X: pd.DataFrame) -> dict:
-        """Сколько значений будет изменено в каждой колонке."""
+        """How many values in each column would be changed."""
         counts = {}
         for col, (low, high) in self.bounds_.items():
             below = (X[col] < low).sum() if low is not None else 0
@@ -75,16 +74,14 @@ class OutlierCapper(BaseEstimator, TransformerMixin):
 
 
 def build_outlier_step(cfg: dict | None = None) -> tuple[str, OutlierCapper]:
-    """Шаг для sklearn Pipeline с параметрами из configs/preprocessing.yaml."""
+    """Pipeline step configured from configs/preprocessing.yaml."""
     cfg = (cfg or load_config("preprocessing.yaml"))["outliers"]
     columns = {col: tuple(qs) for col, qs in (cfg.get("columns") or {}).items()}
     return "outliers", OutlierCapper(columns=columns, method=cfg["method"], iqr_k=cfg["iqr_k"])
 
 
-# --- Отчёт -----------------------------------------------------------------
-
 def _share_above(df: pd.DataFrame, col: str, value: float) -> tuple[float, float]:
-    """Доля строк выше value и доля подписок среди них (в %)."""
+    """Percent of rows above value and the subscription rate among them."""
     mask = df[col] > value
     share = 100 * mask.mean()
     rate = 100 * (df.loc[mask, "y"] == "yes").mean() if mask.any() else float("nan")
@@ -99,7 +96,6 @@ def build_report(train: pd.DataFrame, test: pd.DataFrame, capper: OutlierCapper)
             for col, (low, high) in capper.bounds_.items()]
     bounds = pd.DataFrame(rows)
 
-    # Почему age не ограничиваем: порог 99% train сильно отличается в test
     age_q99 = train["age"].quantile(0.99)
     age_tr = _share_above(train, "age", age_q99)
     age_te = _share_above(test, "age", age_q99)
@@ -113,13 +109,14 @@ def build_report(train: pd.DataFrame, test: pd.DataFrame, capper: OutlierCapper)
     )
     report = f"""# Outlier Treatment
 
-Method: **{capper.method}** capping. Thresholds are fitted on the train part only and then applied
-to the test part. Rows are never removed: values beyond a threshold are replaced by the threshold.
+Method: **{capper.method}** capping. Thresholds are learned on the train part and then applied
+to the test part. No rows are dropped: values beyond a threshold are set to the threshold.
 
-For this report the data (after removing duplicates) is split chronologically: first 80% = train
-({len(train)} rows), last 20% = test ({len(test)} rows). The final split is defined in the ML part.
+For this report the data (after removing duplicates) is split by time: the first 80% of rows
+are train ({len(train)} rows) and the last 20% are test ({len(test)} rows). The final split
+is set in the modeling part.
 
-## Applied thresholds
+## Thresholds
 
 {table}
 
@@ -127,24 +124,24 @@ For this report the data (after removing duplicates) is split chronologically: f
 
 | Column | Decision | Reason |
 |---|---|---|
-| `campaign` | cap at the 99th percentile of train | long right tail (max {train['campaign'].max()}); only {camp_rate}% of clients above the threshold subscribe, so extreme values add no information |
-| `age` | **no capping** | all values (17–98) are valid; see the time shift below |
-| `previous` | no capping | only 0–7, small integer counter |
-| `pdays` | no capping | 999 is handled as a flag in #10 |
-| `duration` | not used in the main model | leakage (#15) |
-| macro indicators | no capping | one value per month, no errors |
+| `campaign` | cap at the 99th percentile of train | long right tail (max {train['campaign'].max()}); only {camp_rate}% of clients above the threshold subscribe, so the extreme values add nothing |
+| `age` | **not capped** | every value from 17 to 98 is a real client; see the time shift below |
+| `previous` | not capped | small counter from 0 to 7 |
+| `pdays` | not capped | 999 is handled as a flag in the cleaning step |
+| `duration` | not used in the main model | known only after the call |
+| macro indicators | not capped | one value per month, no errors |
 
 ## Why `age` is not capped
 
-The 99th percentile of `age` on train is **{age_q99:.0f}**.
+The 99th percentile of `age` in train is **{age_q99:.0f}**.
 
-| Part | Share of clients older than {age_q99:.0f} | Subscription rate among them |
+| Part | Clients older than {age_q99:.0f} | Subscription rate among them |
 |---|---|---|
 | train | {age_tr[0]}% | {age_tr[1]}% |
 | test | {age_te[0]}% | {age_te[1]}% |
 
-In the later period the bank calls many more older clients, and they subscribe often.
-Capping `age` at the train threshold would merge all of them into one value and destroy this signal.
+In the later period the bank called many more older clients, and they subscribed often.
+Capping `age` at the train threshold would turn all of them into the same age and remove this signal.
 """
     return report, bounds
 

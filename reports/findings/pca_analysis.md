@@ -1,7 +1,7 @@
 # PCA Analysis
 
-PCA is fitted on the train part only (first 70% of rows, after preprocessing:
-one-hot + StandardScaler, 61 features). The last 20% of the data is not used.
+PCA is fitted on the train part only: the first 70% of rows after preprocessing
+(one-hot encoding and StandardScaler, 61 features). The last 20% of the data is not used.
 
 ![Explained variance](../figures/pca_explained_variance.png)
 
@@ -14,7 +14,7 @@ one-hot + StandardScaler, 61 features). The last 20% of the data is not used.
 | 95% | 23 |
 | 99% | 32 |
 
-## Main loadings of the first components
+## Largest weights in the first components
 
 | component | feature | loading |
 |---|---|---|
@@ -34,7 +34,7 @@ one-hot + StandardScaler, 61 features). The last 20% of the data is not used.
 | PC3 | nr.employed | 0.235 |
 | PC3 | euribor3m | 0.142 |
 
-## Model check (logistic regression, train 0–70% / validation 70–80%)
+## Model check (logistic regression, train 0-70%, validation 70-80%)
 
 | variant | n_features | roc_auc | pr_auc |
 |---|---|---|---|
@@ -44,7 +44,7 @@ one-hot + StandardScaler, 61 features). The last 20% of the data is not used.
 
 ## Decision
 
-- PCA is available as an optional last step of the pipeline: `pca.enabled: true` in `configs/preprocessing.yaml`.
-- It is **off by default**: it does not improve validation scores and makes features hard to interpret
-  (SHAP / feature importance would explain components, not real client attributes).
-- PCA is only meaningful for linear models / KNN with one-hot + scaling, not for tree models.
+- PCA can be switched on as the last pipeline step with `pca.enabled: true` in `configs/preprocessing.yaml`.
+- It is **off by default**. It does not improve the validation scores, and it makes the features hard to
+  explain: SHAP or feature importance would describe components instead of real client attributes.
+- PCA only makes sense for linear models and KNN with one-hot encoding and scaling, not for tree models.
