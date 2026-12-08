@@ -9,7 +9,7 @@ The team split the work into three workstreams. Each member worked in a personal
 |---|---|---|---|
 | Aidana Zholdasbekova | `zholdasbekova` | Data analyst, project charter | DA: analysis and business interpretation |
 | Aisana Orazkulova | `OAisana` | Data engineer | DE: data pipeline and features |
-| Damir Smetov | `DamirSmetov` | ML engineer, team lead | ML: models and evaluation |
+| Damir | `DamirSmetov` | ML engineer, team lead | ML: models and evaluation |
 
 ## Work by project stage
 
@@ -47,7 +47,7 @@ The team split the work into three workstreams. Each member worked in a personal
 - Tests for the pipeline: `tests/test_data_load.py`, `test_cleaning.py`, `test_outliers.py`, `test_pipeline.py`, `test_features.py`, `test_pca.py`, `test_validate.py`
 - README sections for the data pipeline
 
-### Damir Smetov (ML, team lead)
+### Damir (ML, team lead)
 
 - Modeling code: `src/modeling/` (split, baseline, models, tuning, final evaluation, overfitting, explainability, campaign simulation, leakage experiment, temporal robustness)
 - Configuration: `configs/modeling.yaml`, `configs/tuning/`
