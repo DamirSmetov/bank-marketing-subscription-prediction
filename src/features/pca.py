@@ -1,14 +1,12 @@
-"""PCA: анализ и необязательный шаг pipeline (EPIC 2, #16).
+"""PCA analysis and the optional PCA step of the pipeline.
 
-Запуск:  python -m src.features.pca
-Результат:
-  reports/findings/pca_analysis.md
-  reports/figures/pca_explained_variance.png
-  reports/tables/pca_explained_variance.csv, reports/tables/pca_loadings.csv
+Run: python -m src.features.pca
+Writes reports/findings/pca_analysis.md, reports/figures/pca_explained_variance.png,
+reports/tables/pca_explained_variance.csv and reports/tables/pca_loadings.csv
 
-PCA обучается (fit) только на train. Используется после кодирования и масштабирования,
-поэтому имеет смысл только с one-hot + StandardScaler. Для деревьев PCA не нужен.
-Последние 20% данных (будущий test) здесь не используются.
+PCA is fitted on train only and runs after encoding and scaling, so it only makes
+sense with one-hot encoding and a scaler. Tree models do not need it.
+The last 20% of rows are not used here.
 """
 import copy
 import warnings
@@ -28,23 +26,23 @@ from src.data.load import load_raw, split_xy  # noqa: E402
 from src.preprocessing.cleaning import drop_duplicates  # noqa: E402
 
 THRESHOLDS = [0.80, 0.90, 0.95, 0.99]
-TRAIN_END, VAL_END = 0.7, 0.8          # train 0–70%, валидация 70–80%
+TRAIN_END, VAL_END = 0.7, 0.8
 
 
 def make_pca(n_components=0.95) -> PCA:
     if isinstance(n_components, float) and not 0 < n_components < 1:
-        raise ValueError("Доля дисперсии должна быть между 0 и 1")
+        raise ValueError("The share of variance must be between 0 and 1")
     return PCA(n_components=n_components, svd_solver="full", random_state=42)
 
 
 def components_for(explained_ratio: np.ndarray, thresholds=THRESHOLDS) -> dict:
-    """Сколько компонент нужно, чтобы объяснить каждую долю дисперсии."""
+    """Number of components needed to reach each share of variance."""
     cumulative = np.cumsum(explained_ratio)
     return {t: int(np.searchsorted(cumulative, t - 1e-12) + 1) for t in thresholds}
 
 
 def top_loadings(pca: PCA, feature_names, n_components=3, top=5) -> pd.DataFrame:
-    """Признаки с наибольшим вкладом (по модулю) в первые компоненты."""
+    """Features with the largest absolute weight in the first components."""
     rows = []
     for i in range(min(n_components, pca.n_components_)):
         weights = pd.Series(pca.components_[i], index=feature_names)
@@ -60,12 +58,12 @@ def _md(df: pd.DataFrame) -> str:
 
 
 def main() -> dict:
-    # импорт здесь, чтобы не было циклического импорта с pipeline.py
+    # Imported here to avoid a circular import with pipeline.py
     from src.preprocessing.pipeline import build_preprocessor
 
     warnings.filterwarnings("ignore", message="Found unknown categories")
     cfg = load_config("preprocessing.yaml")
-    cfg["pca"] = {"enabled": False}          # анализ делаем на выходе pipeline без PCA
+    cfg["pca"] = {"enabled": False}
 
     df, _ = drop_duplicates(load_raw())
     X, y = split_xy(df)
@@ -79,7 +77,6 @@ def main() -> dict:
     ratio = full.explained_variance_ratio_
     needed = components_for(ratio)
 
-    # --- сравнение модели с PCA и без --------------------------------------
     results = []
     for label, pca_cfg in [("without PCA", {"enabled": False}),
                            *[(f"PCA {int(t * 100)}%", {"enabled": True, "n_components": t})
@@ -96,7 +93,6 @@ def main() -> dict:
                         "pr_auc": round(average_precision_score(y_va, proba), 3)})
     results = pd.DataFrame(results)
 
-    # --- сохранение ---------------------------------------------------------
     out = PROJECT_ROOT / "reports"
     for sub in ("findings", "figures", "tables"):
         (out / sub).mkdir(parents=True, exist_ok=True)
@@ -117,7 +113,7 @@ def main() -> dict:
                     textcoords="offset points", xytext=(-110, 5), fontsize=9)
     ax.set_xlabel("Number of components")
     ax.set_ylabel("Cumulative explained variance")
-    ax.set_title(f"PCA on {Z_tr.shape[1]} preprocessed features (train 0–70%)")
+    ax.set_title(f"PCA on {Z_tr.shape[1]} preprocessed features (train 0-70%)")
     ax.set_ylim(0, 1.02)
     fig.tight_layout()
     fig.savefig(out / "figures" / "pca_explained_variance.png", dpi=150)
@@ -127,8 +123,8 @@ def main() -> dict:
                               "components": list(needed.values())})
     report = f"""# PCA Analysis
 
-PCA is fitted on the train part only (first 70% of rows, after preprocessing:
-one-hot + StandardScaler, {Z_tr.shape[1]} features). The last 20% of the data is not used.
+PCA is fitted on the train part only: the first 70% of rows after preprocessing
+(one-hot encoding and StandardScaler, {Z_tr.shape[1]} features). The last 20% of the data is not used.
 
 ![Explained variance](../figures/pca_explained_variance.png)
 
@@ -136,20 +132,20 @@ one-hot + StandardScaler, {Z_tr.shape[1]} features). The last 20% of the data is
 
 {_md(needed_df)}
 
-## Main loadings of the first components
+## Largest weights in the first components
 
 {_md(loadings)}
 
-## Model check (logistic regression, train 0–70% / validation 70–80%)
+## Model check (logistic regression, train 0-70%, validation 70-80%)
 
 {_md(results)}
 
 ## Decision
 
-- PCA is available as an optional last step of the pipeline: `pca.enabled: true` in `configs/preprocessing.yaml`.
-- It is **off by default**: it does not improve validation scores and makes features hard to interpret
-  (SHAP / feature importance would explain components, not real client attributes).
-- PCA is only meaningful for linear models / KNN with one-hot + scaling, not for tree models.
+- PCA can be switched on as the last pipeline step with `pca.enabled: true` in `configs/preprocessing.yaml`.
+- It is **off by default**. It does not improve the validation scores, and it makes the features hard to
+  explain: SHAP or feature importance would describe components instead of real client attributes.
+- PCA only makes sense for linear models and KNN with one-hot encoding and scaling, not for tree models.
 """
     (out / "findings" / "pca_analysis.md").write_text(report, encoding="utf-8")
 

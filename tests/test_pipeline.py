@@ -9,7 +9,7 @@ from src.preprocessing.pipeline import build_preprocessor, feature_lists, make_e
 
 
 def make_X(n: int, seed: int = 0) -> pd.DataFrame:
-    """Синтетические признаки той же схемы, что у bank-additional-full.csv (без y)."""
+    """Synthetic features with the same columns as bank-additional-full.csv, without y."""
     rng = np.random.default_rng(seed)
     cfg = load_config()
     X = pd.DataFrame({col: rng.normal(size=n) for col in cfg["numerical"]})
@@ -88,7 +88,7 @@ def test_unseen_category_in_test_does_not_fail(X_train, X_test):
 
 def test_rare_category_grouped():
     X = make_X(2000)
-    X.loc[X.index[:2], "default"] = "yes"          # 2 из 2000 = 0.1% → реже порога 0.2%
+    X.loc[X.index[:2], "default"] = "yes"  # 2 of 2000 rows, below the 0.2% threshold
     cfg = make_cfg()
     cfg["encoding"]["min_frequency"] = 0.002
     out = build_preprocessor(cfg).fit_transform(X)
@@ -98,8 +98,8 @@ def test_rare_category_grouped():
 
 def test_ordinal_encoding_for_trees(X_train):
     tr = build_preprocessor(make_cfg(encoding="ordinal", scaling="none")).fit_transform(X_train)
-    assert "job" in tr.columns                     # одна колонка на признак
-    assert tr["age"].max() > 1                     # без масштабирования
+    assert "job" in tr.columns
+    assert tr["age"].max() > 1
 
 
 def test_nan_unknown_strategy_still_no_nan_after_encoding(X_train):

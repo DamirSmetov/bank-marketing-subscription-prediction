@@ -7,7 +7,7 @@ from src.data.load import SchemaError, load_raw, split_xy, validate_schema
 
 @pytest.fixture
 def sample_df():
-    """Маленький синтетический датасет с той же схемой, что и bank-additional-full.csv."""
+    """Small synthetic dataset with the same columns as bank-additional-full.csv."""
     cfg = load_config()
     n = 6
     data = {col: [1.0] * n for col in cfg["numerical"]}

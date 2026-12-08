@@ -1,11 +1,10 @@
-"""Проверка вариантов feature engineering на валидации (EPIC 2, #15).
+"""Compare feature options on validation data.
 
-Запуск:  python -m src.features.evaluate
-Результат: reports/findings/feature_engineering.md и reports/tables/feature_engineering.csv
+Run: python -m src.features.evaluate
+Writes reports/findings/feature_engineering.md and reports/tables/feature_engineering.csv
 
-Важно: последние 20% данных (будущий test) здесь НЕ используются.
-Сравнение идёт на валидационных окнах внутри первых 80%, чтобы не подгонять признаки под test.
-Модель — простая логистическая регрессия: это проверка признаков, а не выбор модели.
+The last 20% of rows (the future test set) are not used here, so the features
+are not tuned to the test set. A plain logistic regression is enough for this check.
 """
 import copy
 import warnings
@@ -21,7 +20,7 @@ from src.features.engineering import FEATURES
 from src.preprocessing.cleaning import drop_duplicates
 from src.preprocessing.pipeline import build_preprocessor
 
-# (начало train, конец train = начало валидации, конец валидации) — доли от числа строк
+# (train start, train end = validation start, validation end) as shares of rows
 WINDOWS = [(0.0, 0.6, 0.8), (0.0, 0.7, 0.8)]
 
 VARIANTS = {
@@ -78,39 +77,39 @@ def build_report(results: pd.DataFrame, periods: pd.DataFrame) -> str:
     features = "\n".join(f"- `{name}`" for name in FEATURES)
     return f"""# Feature Engineering
 
-All features use only information known **before** the call. `duration` is excluded (leakage).
+All features use only information known **before** the call. `duration` is not used.
 
-## Implemented features (`src/features/engineering.py`)
+## Features in `src/features/engineering.py`
 
 {features}
-- `month_sin`, `month_cos` — cyclic month encoding (option `month_encoding: cyclic`)
-- `use_macro: false` — drops the 5 macroeconomic indicators (for the ML experiment "with vs without")
+- `month_sin`, `month_cos`: the month placed on a circle (`month_encoding: cyclic`)
+- `use_macro: false` drops the five macroeconomic indicators, for the "with or without" comparison
 
 ## Validation check
 
-Logistic regression (`class_weight="balanced"`), chronological windows inside the first 80% of the data.
-The last 20% (future test set) is **not used** here.
+Logistic regression with `class_weight="balanced"`, trained and validated on time windows inside
+the first 80% of rows. The last 20% (the future test set) is not used.
 
 ROC-AUC on validation:
 
 {_md(pivot)}
 
-Full results (ROC-AUC and PR-AUC): `reports/tables/feature_engineering.csv`.
+ROC-AUC and PR-AUC for every run are in `reports/tables/feature_engineering.csv`.
 
-## Target rate changes over time
+## Subscription rate over time
 
 {_md(periods)}
 
 ## Decisions
 
-- **Month stays one-hot** (default). Rare months (March, September, October, December) have a very high
-  subscription rate; one-hot with an `infrequent` bucket keeps this, cyclic sin/cos does not.
-- **New features are off by default** (`add: []`): they changed validation ROC-AUC by less than 0.005.
-  They stay available for ML experiments and for interpretation.
-- **Macro features are a risk under time shift.** When train covers only the first period, the model with
-  macro indicators can fall below ROC-AUC 0.5 on the next period, while the model without them stays stable.
-  The ML part should compare both variants (`use_macro: true / false`).
-- The subscription rate grows strongly over time, so the chronological split matters a lot.
+- **Month stays one-hot.** The rare months (March, September, October, December) have a very high
+  subscription rate. One-hot with an `infrequent` bucket keeps that, sin/cos does not.
+- **The new features are off by default** (`add: []`). They changed validation ROC-AUC by less than 0.005,
+  but they stay available for experiments.
+- **Macro indicators are risky when the period changes.** Trained on the first 60% of rows, the model with
+  macro indicators can fall below ROC-AUC 0.5 on the next period, while the model without them holds up.
+  The modeling part should compare `use_macro: true` and `use_macro: false`.
+- The subscription rate grows a lot over time, so how the data is split matters.
 """
 
 

@@ -32,7 +32,7 @@ def test_cyclic_month_neighbours(X):
     jan = out.loc[0, ["month_sin", "month_cos"]].to_numpy(dtype=float)
     dec = out.loc[1, ["month_sin", "month_cos"]].to_numpy(dtype=float)
     sep = out.loc[2, ["month_sin", "month_cos"]].to_numpy(dtype=float)
-    assert np.linalg.norm(jan - dec) < np.linalg.norm(jan - sep)   # декабрь ближе к январю, чем сентябрь
+    assert np.linalg.norm(jan - dec) < np.linalg.norm(jan - sep)
 
 
 def test_onehot_month_adds_nothing(X):
@@ -68,8 +68,6 @@ def test_unknown_month_value(X):
         FeatureEngineer(month_encoding="cyclic").fit_transform(X)
 
 
-# --- интеграция с полным pipeline -----------------------------------------
-
 def make_full_X(n=200, seed=0):
     rng = np.random.default_rng(seed)
     cfg = load_config()
@@ -101,7 +99,7 @@ def test_pipeline_with_all_features():
     for col in [*FEATURES, "month_sin", "month_cos"]:
         assert col in out.columns
     assert not any(c.startswith("month_") and c not in ("month_sin", "month_cos") for c in out.columns)
-    assert set(out["age_60_plus"].unique()) <= {0, 1}          # флаг не масштабируется
+    assert set(out["age_60_plus"].unique()) <= {0, 1}  # flags are not scaled
     assert not out.isna().any().any()
 
 

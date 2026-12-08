@@ -1,12 +1,11 @@
-"""Очистка данных: дубликаты, 'unknown', pdays = 999 (EPIC 2, #10–#11).
+"""Cleaning steps: duplicates, "unknown" values and pdays = 999.
 
-Запуск:  python -m src.preprocessing.cleaning
-Результат: data/interim/bank_clean.csv и печать сводки.
+Run: python -m src.preprocessing.cleaning
+Writes data/interim/bank_clean.csv and prints a short summary.
 
-Дубликаты удаляются функцией drop_duplicates() ДО разбиения на train/test,
-потому что она убирает строки и из X, и из y.
-Остальное — sklearn-трансформеры: fit() вызывается только на train,
-поэтому всё, что они «выучивают» (например, моду), не подглядывает в test.
+drop_duplicates() runs before the train/test split because it removes rows
+from both X and y. The other steps are sklearn transformers, so whatever they
+learn (for example the most frequent value) comes from the training set only.
 """
 import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
@@ -20,23 +19,21 @@ STRATEGIES = ("keep", "mode", "nan")
 
 
 def drop_duplicates(df: pd.DataFrame) -> tuple[pd.DataFrame, int]:
-    """Удаляет полные дубликаты строк, оставляя первое вхождение.
+    """Drop exact duplicate rows and keep the first copy.
 
-    Порядок строк (время) сохраняется, индекс не сбрасывается — по нему видно,
-    какие строки были удалены.
+    Row order and the original index are kept, so the dropped rows can be traced.
     """
     mask = df.duplicated(keep="first")
     return df.loc[~mask], int(mask.sum())
 
 
 class PdaysTransformer(BaseEstimator, TransformerMixin):
-    """Разделяет pdays на флаг и значение.
+    """Split pdays into a flag and a value.
 
-    pdays = 999 значит «в прошлой кампании не связывались». Как число это использовать
-    нельзя: модель решит, что 999 дней — это «очень давно». Поэтому:
-      - contacted_before = 1, если pdays != 999, иначе 0;
-      - pdays: 999 заменяется на fill_value (по умолчанию -1).
-    Трансформер ничего не учит на данных, поэтому утечки нет.
+    999 means "not contacted in a previous campaign". Read as a number, it would
+    look like "contacted very long ago". So the transformer adds
+    contacted_before (1 if pdays != 999) and replaces 999 with fill_value.
+    It learns nothing from the data.
     """
 
     def __init__(self, fill_value: float = -1):
@@ -44,7 +41,7 @@ class PdaysTransformer(BaseEstimator, TransformerMixin):
 
     def fit(self, X: pd.DataFrame, y=None):
         if "pdays" not in X.columns:
-            raise ValueError("В данных нет колонки pdays")
+            raise ValueError("Column pdays is missing")
         self.feature_names_in_ = list(X.columns)
         return self
 
@@ -60,13 +57,11 @@ class PdaysTransformer(BaseEstimator, TransformerMixin):
 
 
 class UnknownHandler(BaseEstimator, TransformerMixin):
-    """Обработка значения 'unknown' в категориальных колонках.
+    """Handle the value "unknown" in categorical columns.
 
-    strategy:
-      - "keep": оставить 'unknown' отдельной категорией;
-      - "mode": заменить на самое частое значение (без учёта 'unknown'), посчитанное на fit;
-      - "nan":  заменить на NaN.
-    per_column: словарь {колонка: стратегия}, переопределяет общую стратегию.
+    strategy: "keep" leaves it as its own category, "mode" replaces it with the
+    most frequent known value from fit(), "nan" turns it into NaN.
+    per_column overrides the strategy for single columns.
     """
 
     def __init__(self, columns=None, strategy: str = "keep", per_column: dict | None = None):
@@ -81,7 +76,7 @@ class UnknownHandler(BaseEstimator, TransformerMixin):
         cols = self.columns if self.columns is not None else load_config()["categorical"]
         for col in cols:
             if self._strategy_for(col) not in STRATEGIES:
-                raise ValueError(f"Неизвестная стратегия для {col}: {self._strategy_for(col)}")
+                raise ValueError(f"Unknown strategy for {col}: {self._strategy_for(col)}")
         self.columns_ = [c for c in cols if c in X.columns]
         self.modes_ = {}
         for col in self.columns_:
@@ -107,7 +102,7 @@ class UnknownHandler(BaseEstimator, TransformerMixin):
 
 
 def build_cleaning_steps(cfg: dict | None = None) -> list:
-    """Шаги очистки для sklearn Pipeline, с параметрами из configs/preprocessing.yaml."""
+    """Cleaning steps for an sklearn Pipeline, configured from configs/preprocessing.yaml."""
     cfg = cfg or load_config("preprocessing.yaml")
     return [
         ("unknown", UnknownHandler(strategy=cfg["unknown_strategy"],
@@ -124,8 +119,8 @@ def main() -> pd.DataFrame:
     if cfg["drop_duplicates"]:
         df, removed = drop_duplicates(df)
 
-    # На полном датасете применяем только то, что ничего не учит (keep + pdays).
-    # Стратегия "mode" выучивается на train внутри общего pipeline.
+    # Only steps that learn nothing are applied to the full file here.
+    # The "mode" strategy is fitted on train inside the main pipeline.
     clean = PdaysTransformer(cfg["pdays_fill_value"]).fit_transform(df)
 
     out = PROJECT_ROOT / "data" / "interim" / "bank_clean.csv"
