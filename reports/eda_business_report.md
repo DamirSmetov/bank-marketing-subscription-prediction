@@ -77,7 +77,7 @@ Source: DA-02 `target_imbalance.md`.
 | `previous` | 86% zero; rising raw rate is mostly a year-mix effect | 0.61 |
 | `pdays` | The signal is *whether* a value is recorded (63.8% vs 9.3%), not the day count | 0.49 |
 | macro (5) | Few spikes, bimodal, strongest raw separation (`nr.employed` 0.25, `euribor3m` 0.26) | 0.25–0.54 |
-| `duration` ⚠ | Strongest of all, but post-call | 0.82 |
+| `duration` (leakage) | Strongest of all, but post-call | 0.82 |
 
 ### 4.2 Categorical features (DA-05 `categorical_eda.md`)
 

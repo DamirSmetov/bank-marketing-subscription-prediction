@@ -34,21 +34,21 @@ Orange diamonds = year-adjusted rate. For many "top" segments the diamond sits f
 
 | Segment | n | Raw rate | Year-adjusted | Holds up after adjustment? |
 |---|---:|---:|---:|---|
-| `poutcome = success` | 1,373 | 65.1% | **25.4%** (lift 2.25) | ✅ Yes — strongest segment either way |
-| `age 60+` | 1,193 | 39.6% | 17.6% (1.56) | ✅ Yes, but less than half the raw lift |
-| `job = retired` | 1,720 | 25.2% | 16.8% (1.49) | ✅ Yes, weaker |
-| `job = student` | 875 | 31.4% | 16.4% (1.46) | ✅ Yes, weaker |
-| `age < 25` | 1,068 | 24.0% | 14.9% (1.32) | ✅ Yes, weaker |
-| `education = university.degree` | 12,168 | 13.7% | 13.0% (1.15) | ✅ Small, stable |
-| `contact = cellular` | 26,144 | 14.7% | 12.3% (1.09) | ✅ Small (vs telephone 8.1%) |
-| `contacted_before = yes` | 5,625 | 26.6% | **11.2%** (0.99) | ❌ **No** — same as never contacted (10.7%) |
-| `previous = 1` | 4,561 | 21.2% | 10.5% (0.93) | ❌ No |
-| `poutcome = failure` | 4,252 | 14.2% | **7.6%** (0.68) | ❌ **Reverses** — below base |
-| `default = unknown` | 8,597 | 5.2% | 7.9% (0.70) | ✅ Still low, less extreme |
-| `job = blue-collar` | 9,254 | 6.9% | 8.4% (0.75) | ✅ Still low |
-| `age 40–49` | 10,526 | 7.9% | 9.8% (0.87) | ⚠️ Slightly low |
-| `campaign 6–10` | 2,516 | 6.3% | 7.3% (0.65) | ✅ Still low |
-| `campaign 11+` | 869 | 3.1% | 3.6% (0.32) | ✅ Still low (2010 cell tiny → unstable flag) |
+| `poutcome = success` | 1,373 | 65.1% | **25.4%** (lift 2.25) | Yes — strongest segment either way |
+| `age 60+` | 1,193 | 39.6% | 17.6% (1.56) | Yes, but less than half the raw lift |
+| `job = retired` | 1,720 | 25.2% | 16.8% (1.49) | Yes, weaker |
+| `job = student` | 875 | 31.4% | 16.4% (1.46) | Yes, weaker |
+| `age < 25` | 1,068 | 24.0% | 14.9% (1.32) | Yes, weaker |
+| `education = university.degree` | 12,168 | 13.7% | 13.0% (1.15) | Small, stable |
+| `contact = cellular` | 26,144 | 14.7% | 12.3% (1.09) | Small (vs telephone 8.1%) |
+| `contacted_before = yes` | 5,625 | 26.6% | **11.2%** (0.99) | **No** — same as never contacted (10.7%) |
+| `previous = 1` | 4,561 | 21.2% | 10.5% (0.93) | No |
+| `poutcome = failure` | 4,252 | 14.2% | **7.6%** (0.68) | **Reverses** — below base |
+| `default = unknown` | 8,597 | 5.2% | 7.9% (0.70) | Still low, less extreme |
+| `job = blue-collar` | 9,254 | 6.9% | 8.4% (0.75) | Still low |
+| `age 40–49` | 10,526 | 7.9% | 9.8% (0.87) | Slightly low |
+| `campaign 6–10` | 2,516 | 6.3% | 7.3% (0.65) | Still low |
+| `campaign 11+` | 869 | 3.1% | 3.6% (0.32) | Still low (2010 cell tiny → unstable flag) |
 | `housing`, `loan`, `day_of_week` (all levels) | — | 10–12% | 9.5–12.3% | — no meaningful difference |
 
 Full table (70 one-way and 84 two-way segments, with CIs) in `reports/tables/customer_segments.csv`.
