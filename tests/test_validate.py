@@ -35,7 +35,7 @@ def cfg():
 
 
 def test_all_checks_pass_on_synthetic_data(cfg):
-    X, y = make_data(n=5000)   # окно валидации должно быть не слишком маленьким
+    X, y = make_data(n=5000)  # needs a large enough validation window
     results = run_all(X, y, cfg, load_config())
     assert (results["status"] == "PASS").all(), results.to_string()
 
@@ -58,7 +58,7 @@ def test_schema_check_detects_column_mismatch():
 
 
 class LeakyBatchMean(BaseEstimator, TransformerMixin):
-    """Плохой трансформер: в transform использует среднее по текущей пачке строк."""
+    """A broken transformer that uses the mean of the current batch."""
     def fit(self, X, y=None):
         return self
 

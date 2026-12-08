@@ -1,7 +1,7 @@
-"""Проверка качества сырых данных (EPIC 2, #9).
+"""Data quality checks for the raw file.
 
-Запуск:  python -m src.data.quality
-Результат: reports/findings/data_quality.md и reports/tables/data_quality.csv
+Run: python -m src.data.quality
+Writes reports/findings/data_quality.md and reports/tables/data_quality.csv
 """
 from pathlib import Path
 
@@ -12,9 +12,9 @@ from src.data.load import load_raw
 
 UNKNOWN = "unknown"
 PDAYS_NOT_CONTACTED = 999
-RARE_SHARE = 0.001  # категория реже 0.1% строк считается редкой
+RARE_SHARE = 0.001
 
-# Допустимые диапазоны (по описанию датасета на UCI и здравому смыслу)
+# Allowed ranges, based on the UCI description of the dataset.
 VALID_RANGES = {
     "age": (17, 100),
     "duration": (0, None),
@@ -25,7 +25,7 @@ VALID_RANGES = {
 
 
 def column_summary(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
-    """Сводка по каждой колонке: тип, пропуски, unknown, число уникальных значений."""
+    """Type, missing values, "unknown" count and number of distinct values per column."""
     rows = []
     for col in df.columns:
         s = df[col]
@@ -44,7 +44,7 @@ def column_summary(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
 
 
 def duplicate_check(df: pd.DataFrame, target: str) -> dict:
-    """Полные дубликаты и дубликаты по признакам с разным target (конфликтные метки)."""
+    """Full duplicates, plus rows with identical features but a different target."""
     features = df.drop(columns=[target])
     dup_rows = int(df.duplicated().sum())
     dup_features = int(features.duplicated().sum())
@@ -57,23 +57,22 @@ def duplicate_check(df: pd.DataFrame, target: str) -> dict:
 
 
 def range_check(df: pd.DataFrame) -> pd.DataFrame:
-    """Количество значений за пределами допустимых диапазонов."""
     rows = []
     for col, (low, high) in VALID_RANGES.items():
         s = df[col]
         below = int((s < low).sum()) if low is not None else 0
         above = int((s > high).sum()) if high is not None else 0
         rows.append({"column": col, "min": s.min(), "max": s.max(),
-                     "allowed": f"[{low}, {high if high is not None else '∞'}]",
+                     "allowed": f"[{low}, {high if high is not None else 'inf'}]",
                      "n_out_of_range": below + above})
     return pd.DataFrame(rows)
 
 
 def pdays_consistency(df: pd.DataFrame) -> dict:
-    """Согласованность pdays / previous / poutcome.
+    """Check how pdays, previous and poutcome agree.
 
-    pdays=999 означает «раньше не звонили», но у части клиентов при этом previous>0:
-    значит 999 — это не «число дней», а пропуск/флаг, и использовать его как число нельзя.
+    pdays = 999 should mean "not contacted before", yet some of these rows have
+    previous > 0. So 999 is a flag and cannot be used as a number of days.
     """
     not_contacted = df["pdays"] == PDAYS_NOT_CONTACTED
     return {
@@ -88,7 +87,6 @@ def pdays_consistency(df: pd.DataFrame) -> dict:
 
 
 def rare_categories(df: pd.DataFrame, cfg: dict, share: float = RARE_SHARE) -> pd.DataFrame:
-    """Категории, которые встречаются реже заданной доли строк."""
     rows = []
     for col in cfg["categorical"]:
         counts = df[col].value_counts()
@@ -98,12 +96,12 @@ def rare_categories(df: pd.DataFrame, cfg: dict, share: float = RARE_SHARE) -> p
 
 
 def iqr_outliers(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
-    """Число выбросов по правилу 1.5·IQR (только для информации, обработка — в #12)."""
+    """Outlier counts by the 1.5 * IQR rule. For information only."""
     rows = []
     for col in cfg["numerical"]:
         s = df[col]
         if col == "pdays":
-            s = s[s != PDAYS_NOT_CONTACTED]  # 999 — флаг, а не значение
+            s = s[s != PDAYS_NOT_CONTACTED]
         q1, q3 = s.quantile([0.25, 0.75])
         iqr = q3 - q1
         n = int(((s < q1 - 1.5 * iqr) | (s > q3 + 1.5 * iqr)).sum())
@@ -143,13 +141,13 @@ def build_report(res: dict) -> str:
     lines = [
         "# Data Quality Report",
         "",
-        f"Dataset: `bank-additional-full.csv` — {res['n_rows']} rows, {res['n_cols']} columns. "
+        f"Dataset: `bank-additional-full.csv`, {res['n_rows']} rows and {res['n_cols']} columns. "
         f"Positive class (`y = yes`): {res['target_rate']}%.",
         "",
         "## 1. Missing values",
         "",
-        f"Explicit missing values (NaN): **{total_missing}**. "
-        "Missing information is encoded instead as the category `unknown` and as `pdays = 999`.",
+        f"Empty cells (NaN): **{total_missing}**. "
+        "Missing information is stored as the category `unknown` and as `pdays = 999` instead.",
         "",
         "### `unknown` in categorical columns",
         "",
@@ -157,45 +155,45 @@ def build_report(res: dict) -> str:
         "",
         "## 2. `pdays = 999`, `previous`, `poutcome`",
         "",
-        f"- `pdays = 999` (client not contacted in a previous campaign): **{p['pdays_999']}** rows "
+        f"- `pdays = 999` (not contacted in a previous campaign): **{p['pdays_999']}** rows "
         f"({p['pdays_999_pct']}%).",
         f"- Rows with `pdays = 999` but `previous > 0`: **{p['pdays_999_but_previous_gt_0']}**. "
         "So 999 is a flag, not a number of days.",
-        f"- `poutcome = nonexistent`: {p['poutcome_nonexistent']} rows; matches `previous = 0` exactly: "
+        f"- `poutcome = nonexistent`: {p['poutcome_nonexistent']} rows. Matches `previous = 0` exactly: "
         f"**{p['nonexistent_matches_previous_0']}**.",
         "",
         "## 3. Duplicates",
         "",
         f"- Full duplicate rows: **{d['full_duplicates']}**.",
-        f"- Duplicates by features with a different target (conflicting labels): **{d['conflicting_labels']}**.",
-        "- Duplicate pairs sit next to each other in time order; there is no client ID, "
-        "so they may be two different clients with identical attributes.",
+        f"- Same features with a different target: **{d['conflicting_labels']}**.",
+        "- Each duplicate pair sits next to its copy in time. There is no client ID, "
+        "so a pair may also be two different clients with the same attributes.",
         "",
         "## 4. Value ranges",
         "",
         _md_table(res["ranges"]),
         "",
-        "## 5. Rare categories (< 0.1% of rows)",
+        "## 5. Rare categories (under 0.1% of rows)",
         "",
         _md_table(res["rare"]) if len(res["rare"]) else "None.",
         "",
-        "## 6. Outliers (1.5·IQR rule, information only)",
+        "## 6. Outliers (1.5 * IQR rule, for information only)",
         "",
         _md_table(res["outliers"]),
         "",
-        "`pdays` is computed without the 999 flag. Macroeconomic columns take few distinct values "
-        "(one per month), so IQR outliers there are not errors.",
+        "`pdays` is checked without the 999 flag. The macroeconomic columns have one value per month, "
+        "so their IQR outliers are not errors.",
         "",
         "## 7. Decisions for the preprocessing pipeline",
         "",
         "| Issue | Decision | Task |",
         "|---|---|---|",
-        "| `unknown` in categoricals | keep as a separate category (it carries signal) | #10 |",
-        "| `pdays = 999` | add flag `contacted_before`, replace 999 so it is not used as a number | #10 |",
-        "| `default = yes` (3 rows) | merge into a rare-category bucket or drop the level | #13 |",
+        "| `unknown` in categorical columns | keep it as its own category, it carries signal | #10 |",
+        "| `pdays = 999` | add the flag `contacted_before` and replace 999 so it is not read as a number | #10 |",
+        "| `default = yes` (3 rows) | merge into a rare-category bucket | #13 |",
         "| Full duplicates | remove before the train/test split | #11 |",
-        "| Outliers in `campaign`, `age` | cap (winsorize) using thresholds fitted on train only | #12 |",
-        "| `duration` | exclude from the main model (known only after the call) | #15 |",
+        "| Outliers in `campaign` and `age` | review and cap with thresholds fitted on train only | #12 |",
+        "| `duration` | leave out of the main model, it is known only after the call | #15 |",
         "",
     ]
     return "\n".join(lines)

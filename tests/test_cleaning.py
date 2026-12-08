@@ -20,8 +20,6 @@ def df():
     })
 
 
-# --- drop_duplicates -------------------------------------------------------
-
 def test_drop_duplicates_keeps_first_and_order():
     data = pd.DataFrame({"a": [1, 2, 1, 3, 2], "y": ["no", "yes", "no", "no", "yes"]})
     out, removed = drop_duplicates(data)
@@ -35,8 +33,6 @@ def test_drop_duplicates_keeps_different_target():
     assert removed == 0
     assert len(out) == 2
 
-
-# --- PdaysTransformer ------------------------------------------------------
 
 def test_pdays_flag_and_fill(df):
     out = PdaysTransformer(fill_value=-1).fit_transform(df)
@@ -60,8 +56,6 @@ def test_pdays_requires_column():
         PdaysTransformer().fit(pd.DataFrame({"a": [1]}))
 
 
-# --- UnknownHandler --------------------------------------------------------
-
 def test_unknown_keep(df):
     out = UnknownHandler(columns=["job", "marital"], strategy="keep").fit_transform(df)
     pd.testing.assert_frame_equal(out, df)
@@ -70,7 +64,7 @@ def test_unknown_keep(df):
 def test_unknown_nan(df):
     out = UnknownHandler(columns=["job"], strategy="nan").fit_transform(df)
     assert out["job"].isna().sum() == 2
-    assert (out["marital"] == "unknown").sum() == 1  # колонка не в списке — не трогаем
+    assert (out["marital"] == "unknown").sum() == 1  # not in the column list, left as is
 
 
 def test_unknown_mode_ignores_unknown_itself():
@@ -80,8 +74,8 @@ def test_unknown_mode_ignores_unknown_itself():
 
 
 def test_unknown_mode_learned_on_train_only(df):
-    """Мода берётся из train, а не из test — нет утечки."""
-    train = df.iloc[:3]   # job: admin., unknown, admin. → мода admin.
+    """The mode comes from train, not from test."""
+    train = df.iloc[:3]
     test = pd.DataFrame({"job": ["unknown", "technician", "technician"],
                          "marital": ["married"] * 3, "pdays": [999] * 3, "previous": [0] * 3})
     handler = UnknownHandler(columns=["job"], strategy="mode").fit(train)
@@ -99,8 +93,6 @@ def test_unknown_bad_strategy(df):
     with pytest.raises(ValueError):
         UnknownHandler(columns=["job"], strategy="magic").fit(df)
 
-
-# --- pipeline --------------------------------------------------------------
 
 def test_cleaning_steps_work_in_pipeline(df):
     cfg = {"unknown_strategy": "nan", "unknown_per_column": {}, "pdays_fill_value": -1}

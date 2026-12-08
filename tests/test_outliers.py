@@ -21,17 +21,17 @@ def test_quantile_upper_cap(train):
     assert high == pytest.approx(train["campaign"].quantile(0.9))
     out = capper.transform(train)
     assert out["campaign"].max() == pytest.approx(high)
-    assert out["campaign"].min() == 1          # нижняя граница не задана — не трогаем
+    assert out["campaign"].min() == 1  # no lower bound
 
 
 def test_bounds_from_train_applied_to_test(train):
-    """Порог считается по train; значения test не влияют на порог."""
+    """Thresholds come from train only."""
     capper = OutlierCapper(columns={"campaign": (None, 0.9)}).fit(train)
     high = capper.bounds_["campaign"][1]
     test = pd.DataFrame({"campaign": [5, 500, 1000], "age": [30] * 3, "y": ["no"] * 3})
     out = capper.transform(test)
     assert out["campaign"].tolist() == [5, high, high]
-    assert capper.bounds_["campaign"][1] == high  # transform не меняет пороги
+    assert capper.bounds_["campaign"][1] == high
 
 
 def test_does_not_change_rows_or_other_columns(train):
@@ -49,13 +49,13 @@ def test_does_not_modify_input(train):
 
 def test_iqr_method(train):
     capper = OutlierCapper(columns={"age": (None, 1)}, method="iqr", iqr_k=1.5).fit(train)
-    assert capper.bounds_["age"] == (None, 30.0)  # Q1 = Q3 = 30 → IQR = 0
+    assert capper.bounds_["age"] == (None, 30.0)  # Q1 = Q3 = 30, so IQR = 0
     assert capper.transform(train)["age"].max() == 30
 
 
 def test_count_capped(train):
     capper = OutlierCapper(columns={"campaign": (0.1, 0.9)}).fit(train)
-    assert capper.count_capped(train)["campaign"] == 20  # 10 снизу + 10 сверху
+    assert capper.count_capped(train)["campaign"] == 20  # 10 below and 10 above
 
 
 def test_bad_method(train):

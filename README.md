@@ -113,23 +113,17 @@ Tests use synthetic data only, so they run without the raw CSV.
 
 ## Data pipeline (DE workstream)
 
-Setup:
+The pipeline turns the raw CSV into the 61 numeric features the models are trained on. Every step that learns something from the data is fitted on the training set only, so nothing from the test set leaks into training. In model code it is one line: `Pipeline([("pre", build_preprocessor()), ("clf", model)])`.
 
-    python3 -m venv .venv && source .venv/bin/activate
-    pip install -r requirements.txt
-
-| Task | Command | Main outputs |
+| Step | Command | Main outputs |
 |---|---|---|
-| DE-01 Raw data loader | `python -m src.data.load` | `src/data/load.py`, `configs/data.yaml` |
+| Load the data and check its schema | `python -m src.data.load` | `configs/data.yaml` describes the columns, the target and the leakage column |
+| Data quality report | `python -m src.data.quality` | `reports/findings/data_quality.md`, `reports/tables/data_quality.csv` |
+| Duplicates, `unknown` values, `pdays = 999` | `python -m src.preprocessing.cleaning` | `data/interim/bank_clean.csv` (not in git) |
+| Outliers | `python -m src.preprocessing.outliers` | `reports/findings/outlier_treatment.md`, `reports/tables/outlier_bounds.csv` |
+| Full pipeline: encoding and scaling | `python -m src.preprocessing.pipeline` | `reports/tables/feature_names.csv`, `models/preprocessor.joblib` (not in git) |
+| Extra features (off by default) | `python -m src.features.evaluate` | `reports/findings/feature_engineering.md`, `reports/tables/feature_engineering.csv` |
+| PCA (off by default) | `python -m src.features.pca` | `reports/findings/pca_analysis.md`, `reports/figures/pca_explained_variance.png` |
+| Leakage and reproducibility checks | `python -m src.preprocessing.validate` | `reports/findings/pipeline_validation.md` |
 
-`configs/data.yaml` lists numerical/categorical features, the target and leakage columns.
-`duration` is known only after the call, so it is excluded from the main pre-call model.
-| DE-02 Data quality | `python -m src.data.quality` | `reports/findings/data_quality.md`, `reports/tables/data_quality.csv` |
-| DE-03 Cleaning (duplicates, unknown, pdays) | `python -m src.preprocessing.cleaning` | `src/preprocessing/cleaning.py`, `configs/preprocessing.yaml`, `data/interim/bank_clean.csv` (not committed) |
-| DE-04 Outlier treatment | `python -m src.preprocessing.outliers` | `reports/findings/outlier_treatment.md`, `reports/tables/outlier_bounds.csv` |
-| DE-05 Encoding + scaling (full preprocessor) | `python -m src.preprocessing.pipeline` | `src/preprocessing/pipeline.py`, `reports/tables/feature_names.csv`, `models/preprocessor.joblib` (not committed) |
-| DE-06 Feature engineering | `python -m src.features.evaluate` | `src/features/engineering.py`, `reports/findings/feature_engineering.md`, `reports/tables/feature_engineering.csv` |
-| DE-07 PCA (optional step) | `python -m src.features.pca` | `reports/findings/pca_analysis.md`, `reports/figures/pca_explained_variance.png`, `reports/tables/pca_*.csv` |
-| DE-08 Pipeline validation | `python -m src.preprocessing.validate` | `reports/findings/pipeline_validation.md` |
-
-Full description of the data pipeline (steps, config, decisions, leakage protection): [`docs/data_pipeline.md`](docs/data_pipeline.md).
+`duration` is left out of every model because it is only known after the call. All settings are in `configs/preprocessing.yaml`, and [`docs/data_pipeline.md`](docs/data_pipeline.md) explains each step and the reasons behind it.
