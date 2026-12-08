@@ -104,19 +104,20 @@ Term-deposit subscription — data insights, economic analysis, model results an
 
 ---
 
-## The model ranks clients well on historical data
+## Two final models: best on history vs recommended
 
-| Test: 3,300 held-out contacts | XGBoost + macro (frozen) | HistGB, no macro | Random |
+| Test: 3,300 held-out contacts | XGBoost + macro<br>**best on history** | HistGB, no macro<br>**recommended** | Random |
 |---|---:|---:|---:|
 | Average Precision | **0.486** | 0.448 | 0.113 |
 | ROC-AUC | 0.816 | 0.784 | 0.500 |
 | Subscribers in top 200 | 115 | **117** | 22.5 |
 | Lift@200 | 5.1 | 5.2 | 1.0 |
 
-- **Top 10%** of the list: 54% hit rate, **48%** of all subscribers.
-- **Calls per subscription:** 1.7 (top 200) vs 8.9 (random calling).
+- XGBoost: top 10% of the list → 54% hit rate, **48%** of all subscribers; 1.7 calls per subscription (top 200) vs 8.9 at random.
 
-<span class="small">Frozen selection 735bc3e2…; recomputed from saved predictions — identical (DA-11).</span>
+<div class="take">Equal at 200 calls, and HistGB does not depend on macro indicators (a calendar that fails out of time) → <b>recommended for a new campaign</b>.</div>
+
+<span class="small">Both selected on validation, each tested once. XGBoost 735bc3e2…, HistGB 66bdec58… (DA-10, DA-11).</span>
 
 ---
 

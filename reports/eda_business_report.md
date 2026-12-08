@@ -3,7 +3,8 @@
 **Sprint:** 6 · **Workstream:** DA · **Task:** DA-13 (issue #41)
 **Scope:** consolidates the analysis workstream DA-01 … DA-12 with the frozen modeling results. Every number below is taken from a committed findings document or table (source in brackets); this report adds no new analysis.
 **Dataset:** UCI Bank Marketing, `bank-additional-full.csv` — 41,188 phone contacts of a Portuguese bank, May 2008 – November 2010, 20 inputs + target `y` (Moro, Cortez & Rita, 2014).
-**Frozen model:** XGBoost / initial with macro features, selection `735bc3e296964271a42d9ee000f4556c`; reference: HistGradientBoosting without macro, selection `66bdec5838fd4395b372f365b1c3b673`.
+**Best model on the historical test:** XGBoost / initial with macro features (test AP 0.486), selection `735bc3e296964271a42d9ee000f4556c`.
+**Recommended model for a new campaign:** HistGradientBoosting without macro features (test AP 0.448), selection `66bdec5838fd4395b372f365b1c3b673`. At the 200-call capacity both models are equal (117 vs 115 subscribers, lift 5.19 vs 5.10), and this model does not depend on macro indicators, which act as a calendar and lose their gain out of time (DA-08, DA-10).
 
 ---
 
@@ -13,8 +14,8 @@
 2. **Time dominates the data.** The subscription rate rose from **4.8% (2008)** to **19.5% (2009)** and **52.1% (2010)** while call volume fell 13×. Raw differences between groups are inflated because the "good" groups were mostly called in the later years (DA-02, DA-07).
 3. **After adjusting for year, a few client signals hold:** previous campaign success (**25.4%**, 2.25× base), age 60+ / retirees / students / under-25s (1.3–1.6×), mobile contact (+4.1 pp); fewer than 6 contacts (6+ contacts −4.7 pp). "Contacted before" by itself is not a signal, and a previous **failure** is negative (DA-07, DA-09).
 4. **Macro-economic indicators are period markers, not drivers.** Their 26 values are fully determined by the month; a month counter works as well as `euribor3m`; their model gain disappears out of time (DA-06, DA-08, DA-10).
-5. **The model ranks well on historical contacts:** test AP **0.486** (random 0.113), ROC-AUC 0.816; the top 200 of 3,300 contacts contain **115** subscribers vs 22.5 at random (lift 5.1); 1.7 calls per subscription instead of 8.9 (DA-11).
-6. **But most of its skill is recognising the period:** at the frozen threshold it calls 0.4% of 2008 contacts and 92% of 2010 contacts; inside one month its ranking is much weaker (ROC-AUC ≈ 0.57–0.60). The macro-free model is as good at the 200-call capacity (117 subscribers) and safer for a new campaign (DA-10, DA-11).
+5. **The best model on the historical test (XGBoost with macro) ranks well:** test AP **0.486** (random 0.113), ROC-AUC 0.816; the top 200 of 3,300 contacts contain **115** subscribers vs 22.5 at random (lift 5.1); 1.7 calls per subscription instead of 8.9 (DA-11).
+6. **But most of its skill is recognising the period:** at the frozen threshold it calls 0.4% of 2008 contacts and 92% of 2010 contacts; inside one month its ranking is much weaker (ROC-AUC ≈ 0.57–0.60). The macro-free model (HistGradientBoosting) is as good at the 200-call capacity (117 subscribers) and safer for a new campaign, so it is the **recommended model** (DA-10, DA-11).
 7. **Recommendation:** rank the list with the macro-free pre-call model, size the campaign by value per call, prioritise previous successes, cap contacts at ~5, and validate in a pilot with a random control group (DA-12).
 
 ---
@@ -156,9 +157,13 @@ Source: DA-09 `statistical_analysis.md` (Mantel–Haenszel by year, Holm correct
 
 Sources: `findings/modeling_results.md`, follow-up reports under `findings/with_macro/735bc3e296964271a42d9ee000f4556c/`, DA-11 `final_model_interpretation.md`.
 
-**Frozen test (3,300 held-out contacts, 372 subscribers):**
+**Two final models, two roles.** Both were selected on validation only, with the threshold fixed on validation, and each was evaluated once on the same test set:
+- **Best on the historical test — XGBoost with macro.** Highest AP and ROC-AUC on contacts from the same months as training.
+- **Recommended for a new campaign — HistGradientBoosting without macro.** Equal at the 200-call capacity, and it does not rely on macro indicators, which only mark the period (DA-08, DA-10).
 
-| Metric | Frozen XGBoost with macro | Reference HistGB without macro | Random / trivial |
+**Final test (3,300 held-out contacts, 372 subscribers):**
+
+| Metric | Best on historical test: XGBoost with macro | Recommended: HistGB without macro | Random / trivial |
 |---|---:|---:|---:|
 | Average Precision | 0.486 | 0.448 | 0.113 |
 | ROC-AUC | 0.816 | 0.784 | 0.500 |
@@ -166,7 +171,7 @@ Sources: `findings/modeling_results.md`, follow-up reports under `findings/with_
 | Precision@200 / Lift@200 | 57.5% / 5.10 | 58.5% / 5.19 | 11.3% / 1.00 |
 | Precision / recall at frozen threshold | 47.7% / 61.8% | 44.4% / 52.4% | — |
 
-**Per 1,000 listed contacts** at the frozen threshold: 146 calls → 70 subscriptions, 76 wasted calls, 43 subscribers missed; **2.1 calls per subscription vs 8.9** when calling everyone.
+**Per 1,000 listed contacts** (XGBoost, at its validation threshold): 146 calls → 70 subscriptions, 76 wasted calls, 43 subscribers missed; **2.1 calls per subscription vs 8.9** when calling everyone.
 
 **Gains:** top 10% of the list → 54% hit rate and 48% of all subscribers; top 20% → 67% of subscribers; the bottom half holds only 16% of subscribers.
 
@@ -213,7 +218,7 @@ The charter (§8) sets four research questions. Each answer below states the res
 - Random-split results are optimistic, because train and test share the same months.
 - The earlier chronological protocol reached only lift@200 1.16. Out of time, the macro gain disappears, and a model with macro features can fall below random (Logistic Regression: ROC-AUC 0.484).
 - Within one month, ranking quality is modest (ROC-AUC ≈ 0.57–0.60).
-- For a new campaign, the macro-free model is the safer choice, and it must be checked on a new period (§8, §11; `modeling_results.md`, DA-10, DA-11).
+- *Final choice:* XGBoost with macro is the best model on the historical test; HistGradientBoosting without macro is the **recommended model** for a new campaign, because it is equal at the 200-call capacity and does not depend on the period. It must still be checked on a new period (§8, §11; `modeling_results.md`, DA-10, DA-11).
 
 **Topics from the first draft of the questions** are answered in other sections:
 - target imbalance over time → §3;
