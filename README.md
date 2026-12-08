@@ -4,13 +4,42 @@ Data Mining final project. Main task type: **binary classification** (ranking cl
 
 ## Team
 
-| Member | Role | Workstream |
-|---|---|---|
-| Aidana Zholdasbekova | Data analyst, project charter | DA (analysis, business report, presentation) |
-| Aisana Orazkulova | Data engineer | DE (loading, cleaning, preprocessing, features, PCA) |
-| Damir | ML engineer, team lead | ML (baseline, models, tuning, evaluation) |
+| Member | GitHub | Role | Workstream |
+|---|---|---|---|
+| Zholdasbekova Aidana | `zholdasbekova` | Data analyst, project charter | DA: analysis, business report, presentation |
+| Orazkulova Aisana | `OAisana` | Data engineer | DE: data pipeline and features |
+| Smetov Damir | `DamirSmetov` | ML engineer, team lead | ML: models and evaluation |
 
-Who did which task: [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md).
+## Team contribution statement
+
+Each member worked in a personal branch and delivered tasks through pull requests into `main`. The team lead set the tasks as GitHub issues and reviewed the pull requests.
+
+**Zholdasbekova Aidana (DA)**
+- Project charter and research questions RQ1–RQ4 (`docs/project_charter.md`)
+- Data dictionary (`docs/data_dictionary.md`)
+- Dataset profile, target imbalance, numerical and categorical EDA (DA-01 … DA-05)
+- Economic indicators, customer segments, statistical tests (DA-06 … DA-09)
+- Models with vs without macro features, final model interpretation (DA-10, DA-11)
+- Business recommendations, EDA and business report, presentation (DA-12 … DA-14)
+- Analysis code in `src/analysis/` and its tests
+
+**Orazkulova Aisana (DE)**
+- Data loader and data quality checks (DE-01, DE-02)
+- Cleaning: duplicates, `unknown` values, `pdays` (DE-03)
+- Outlier treatment, encoding and scaling pipeline (DE-04, DE-05)
+- Feature engineering and PCA (DE-06, DE-07)
+- Pipeline validation and documentation (DE-08, `docs/data_pipeline.md`)
+- Code in `src/data/`, `src/preprocessing/`, `src/features/`, configs and tests
+
+**Smetov Damir (ML, team lead)**
+- Stratified split and dummy baseline
+- Five models: Logistic Regression, Decision Tree, Random Forest, HistGradientBoosting, XGBoost
+- Hyperparameter tuning and class imbalance handling
+- Final model selection and test evaluation (with and without macro features)
+- Overfitting check, SHAP explainability, campaign simulation, `duration` leakage, temporal robustness
+- Code in `src/modeling/`, task planning (GitHub issues) and pull request review
+
+The detailed statement by project stage, with every delivered file: [`CONTRIBUTIONS.md`](CONTRIBUTIONS.md).
 
 ## Problem
 

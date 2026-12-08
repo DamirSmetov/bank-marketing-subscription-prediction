@@ -3,13 +3,13 @@
 Project: **Bank Marketing: Term-Deposit Subscription Prediction** (Data Mining final project).
 Dataset: [UCI Bank Marketing](https://archive.ics.uci.edu/dataset/222/bank+marketing), `bank-additional-full.csv`.
 
-The team split the work into three workstreams. Each member worked in a personal branch and delivered tasks through pull requests into `main`. The team lead (Damir) set the tasks as GitHub issues and reviewed the work.
+The team split the work into three workstreams. Each member worked in a personal branch and delivered tasks through pull requests into `main`. The team lead (Smetov Damir) set the tasks as GitHub issues and reviewed the work.
 
 | Member | GitHub | Role | Workstream |
 |---|---|---|---|
-| Aidana Zholdasbekova | `zholdasbekova` | Data analyst, project charter | DA: analysis and business interpretation |
-| Aisana Orazkulova | `OAisana` | Data engineer | DE: data pipeline and features |
-| Damir | `DamirSmetov` | ML engineer, team lead | ML: models and evaluation |
+| Zholdasbekova Aidana | `zholdasbekova` | Data analyst, project charter | DA: analysis and business interpretation |
+| Orazkulova Aisana | `OAisana` | Data engineer | DE: data pipeline and features |
+| Smetov Damir | `DamirSmetov` | ML engineer, team lead | ML: models and evaluation |
 
 ## Work by project stage
 
@@ -24,7 +24,7 @@ The team split the work into three workstreams. Each member worked in a personal
 
 ## Deliverables (files in the repository)
 
-### Aidana Zholdasbekova (DA)
+### Zholdasbekova Aidana (DA)
 
 - Project charter and research questions: `docs/project_charter.md`
 - Data dictionary: `docs/data_dictionary.md`
@@ -36,7 +36,7 @@ The team split the work into three workstreams. Each member worked in a personal
 - Final presentation (DA-14): `reports/presentation_business.md`, `reports/presentation_business.pdf`
 - Tests for the analysis code: `tests/test_dataset_profiling.py`, `test_target_distribution.py`, `test_numerical_eda.py`, `test_categorical_eda.py`, `test_economic_*.py`, `test_customer_segments.py`, `test_statistical_analysis.py`, `test_final_model_interpretation.py`, `test_business_reports.py`, `test_data_dictionary.py`, `test_time_utils.py`
 
-### Aisana Orazkulova (DE)
+### Orazkulova Aisana (DE)
 
 - Data loading and quality: `src/data/`
 - Preprocessing (cleaning, outliers, encoding and scaling pipeline, validation): `src/preprocessing/`
@@ -47,7 +47,7 @@ The team split the work into three workstreams. Each member worked in a personal
 - Tests for the pipeline: `tests/test_data_load.py`, `test_cleaning.py`, `test_outliers.py`, `test_pipeline.py`, `test_features.py`, `test_pca.py`, `test_validate.py`
 - README sections for the data pipeline
 
-### Damir (ML, team lead)
+### Smetov Damir (ML, team lead)
 
 - Modeling code: `src/modeling/` (split, baseline, models, tuning, final evaluation, overfitting, explainability, campaign simulation, leakage experiment, temporal robustness)
 - Configuration: `configs/modeling.yaml`, `configs/tuning/`
