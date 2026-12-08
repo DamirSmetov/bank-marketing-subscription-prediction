@@ -231,7 +231,7 @@
 | `"unknown"` used as missing | `job`, `marital`, `education`, `default`, `housing`, `loan` | 330 / 80 / 1,731 / 8,597 / 990 / 990 | Keep `unknown` as its own category (it can be informative), or impute; decide per model. |
 | Sentinel `999` | `pdays` | 39,673 | Create `pdays_recorded` flag (not "contacted before"); don't treat 999 as a number. |
 | Leakage | `duration` | all | Drop for pre-call models. |
-| Exact duplicate rows | all | 12 | Keep/drop decision with Aisana (see DA-01). |
+| Exact duplicate rows | all | 12 | Removed before the model split (DE-03, Aisana; see `docs/data_pipeline.md`). |
 | Near-constant | `default` (`yes` = 3) | — | Consider binary `default_unknown` instead. |
 | Highly correlated macro features | `emp.var.rate`, `euribor3m`, `nr.employed` | — | Check correlation/VIF; keep one or two for linear models. |
 | Rare categories | `education = illiterate` (18) | — | Merge with `basic.4y` or "other". |

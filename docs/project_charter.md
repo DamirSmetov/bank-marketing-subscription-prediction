@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | Task ID | P-01 (Sprint 0, workstream PM) |
-| Status | Draft for review by the team lead (Damir) |
-| Owners | Aidana Zholdasbekova (analysis / business research), Aisana (data preparation), Damir (modeling, team lead) |
+| Status | Final (Sprint 6): research questions reduced to four, deliverables match the committed files |
+| Owners | Aidana Zholdasbekova (analysis / business research), Aisana Orazkulova (data preparation), Damir Smetov (modeling, team lead) |
 
 > Roles follow the team agreement: the analyst studies the data and explains business meaning; Aisana owns the reproducible preprocessing pipeline; Damir trains models and changes preprocessing only after agreement with Aisana.
 
@@ -56,7 +56,7 @@ Known data-quality points (details in `reports/findings/dataset_profile.md`):
 
 - No NaN values; missing information is encoded as `unknown` (largest share: `default`, ≈21%).
 - `pdays = 999` in ≈96% of rows; it is a placeholder, not a number of days, and is not identical to "never contacted" (`poutcome` must be considered together with it).
-- 12 fully duplicated rows; the keep/drop decision belongs to the preprocessing owner.
+- 12 fully duplicated rows; removed before the train/validation/test split (DE-03, Aisana; see `docs/data_pipeline.md`).
 - Macro indicators take only a few distinct values (they are period snapshots shared by many clients) and are strongly correlated with each other and with time.
 
 ## 6. Scope
@@ -89,19 +89,30 @@ Known data-quality points (details in `reports/findings/dataset_profile.md`):
 - **Imbalance:** ≈11% positives; needs stratified splits, suitable metrics, and possibly class weights or resampling (resampling only inside training folds).
 - **Time dependence:** the data cover 2008–2010, a period of strong economic change (financial crisis). Macro variables mostly act as a proxy for time; a random split may be over-optimistic, so a **time-aware validation** should be considered and compared with a random split.
 - **Collinearity** among macro variables; handle during feature selection, and interpret coefficients carefully.
-- **Unknown values** may carry information themselves (e.g. `default = unknown`); decide treatment as a category vs imputation together with Aisana.
+- **Unknown values** may carry information themselves (e.g. `default = unknown`); agreed with Aisana to keep `unknown` as its own category (DE-03).
 - Sprint-based student project: limited time; priority is a reproducible, well-documented pipeline rather than maximum score.
 
 ## 8. Research questions
 
-1. How imbalanced is the target, and how does the positive rate change across time (month, period), contact type and previous-campaign outcome?
-2. Which client and campaign features (age, job, education, contact channel, number of contacts in the current campaign, `poutcome`, `previous`) are associated with subscription?
-3. How do macro-economic indicators relate to subscription, and are they separable from the effect of time?
-4. Do the differences between groups hold up under statistical tests (chi-square for categorical, non-parametric tests for numeric features) once effect size is considered, not only p-values?
-5. How much does `duration` inflate model quality compared with the pre-call feature set? (benchmark only, to justify the exclusion)
-6. Which model family and imbalance strategy give the best ranking quality using pre-call features only?
-7. Which client segments have an attractive subscription rate and sufficient size to be worth prioritising?
-8. How stable is performance under time-aware vs random validation?
+The project answers four research questions: two about the data (analysis) and two about the models.
+
+**Analysis**
+
+- **RQ1.** Which client and campaign features (age, job, education, contact channel, number of contacts in the current campaign, `poutcome`, `previous`) are associated with subscription, and do these associations hold after adjusting for the year of the call?
+- **RQ2.** How do macro-economic indicators relate to subscription, and can their effect be separated from the effect of time?
+
+**Modeling**
+
+- **RQ3.** How much does `duration` inflate model quality compared with the pre-call feature set? (benchmark only, to justify excluding it)
+- **RQ4.** Which model family and imbalance strategy give the best ranking quality with pre-call features only, and how stable is this result under random vs time-aware validation?
+
+**Where the other early questions went.** The first draft had eight questions. Three were not removed; they became part of other sections:
+
+| Early question | Now covered in |
+|---|---|
+| Target imbalance and its change over time, channel and previous outcome | Dataset description: DA-02 `target_imbalance.md`; report §3 |
+| Do group differences survive statistical tests with effect sizes? | Method used to answer RQ1 and RQ2: DA-09 `statistical_analysis.md`; report §7 |
+| Which segments are large and attractive enough to prioritise? | Business recommendations: DA-07 `customer_segments.md`, DA-12 `business_recommendations.md`; report §10 |
 
 ## 9. Success criteria
 
@@ -118,8 +129,13 @@ Known data-quality points (details in `reports/findings/dataset_profile.md`):
 
 **Project-level**
 
-- Every result has an artifact (code, notebook, table, figure, or document) committed through a pull request reviewed by the team lead.
-- EDA deliverables: `notebooks/01_eda.ipynb`, figures, tables, `reports/findings/business_insights.md`, `docs/business_recommendations.md`, analytical slides.
+- Every result has an artifact (code, table, figure, or document) committed through a pull request reviewed by the team lead. The project uses Python scripts (`src/`), not notebooks.
+- EDA and business deliverables:
+  - findings DA-01 … DA-11: `reports/findings/*.md`
+  - figures: `reports/figures/`; tables: `reports/tables/`
+  - business recommendations (DA-12): `reports/findings/business_recommendations.md`
+  - EDA and business report (DA-13): `reports/eda_business_report.md`
+  - final presentation (DA-14): `reports/presentation_business.md` and `reports/presentation_business.pdf`
 
 ## 10. Deliverables and timeline (analysis workstream)
 

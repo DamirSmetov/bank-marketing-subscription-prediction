@@ -27,7 +27,7 @@
 | Feature | Group | Min | Median | Max | Skew | IQR outliers | Median no / yes | AUC |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | `age` | client | 17 | 38 | 98 | 0.79 | 1.1% | 38 / 37 | 0.49 |
-| `duration` ⚠️ | **leakage** | 0 | 180 | 4,918 | 3.26 | 7.2% | 163.5 / 449 | **0.82** |
+| `duration` | **leakage** | 0 | 180 | 4,918 | 3.26 | 7.2% | 163.5 / 449 | **0.82** |
 | `campaign` | campaign | 1 | 2 | 56 | 4.76 | 5.8% | 2 / 2 | 0.44 |
 | `pdays` (999 removed) | campaign | 0 | 6 | 27 | 1.46 | 5.4% | 6 / 6 | 0.49 |
 | `previous` | campaign | 0 | 0 | 7 | 3.83 | 13.7%* | 0 / 0 | 0.61 |
@@ -57,7 +57,7 @@ Full statistics (mean, std, quartiles, fences, Mann–Whitney p) are in `reports
 - **Implication:** the "outliers" are real, informative clients — do not remove or cap them blindly. Linear models will miss the U-shape; consider age bands or a tree model.
 - *Update from DA-07:* 86% of 60+ calls were made in 2009–2010 (high-conversion years). After adjusting for the year mix the U-shape remains but is flatter (60+: 17.6%, <25: 14.9%, 40–49: 9.8%).
 
-### 3.2 `duration` ⚠️ leakage
+### 3.2 `duration` (leakage)
 
 ![duration](../figures/numerical_distributions/duration.png)
 

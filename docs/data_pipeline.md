@@ -1,7 +1,5 @@
 # Data Pipeline
 
-Author: Aisana ([@OAisana](https://github.com/OAisana)), data engineering part of the project.
-
 This page explains how the raw CSV turns into the features our models are trained on, which choices we made along the way and why.
 
 ## How it fits together

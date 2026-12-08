@@ -102,31 +102,27 @@ Full list of confounders for the macro–subscription link:
 
 ## 5. Research questions — evidence-based answers
 
-Research questions from `docs/project_charter.md` §8, answered from the economic-factor angle.
+Research questions from `docs/project_charter.md` §8 (four questions: RQ1–RQ2 analysis, RQ3–RQ4 modeling), answered from the economic-factor angle.
 
-**RQ1 — How imbalanced is the target and how does the positive rate change over time, contact type and previous outcome?**
-11.27% positive overall, but the rate is not stable: 4.8% (2008) → 19.5% (2009) → 52.1% (2010); among months with ≥ 100 calls it ranges from 3.1% (2008-05) to 57.5% (2010-05). Cellular vs telephone and `poutcome` differences hold inside every year but are smaller than the raw numbers suggest (DA-09: cellular MH OR 1.66, `poutcome = success` 5.62). *Economic angle:* the "imbalance" is itself a property of the period; a model trained on one period inherits that period's base rate.
-
-**RQ2 — Which client and campaign features are associated with subscription?**
+**RQ1 — Which client and campaign features are associated with subscription, and do the associations hold after adjusting for the year?**
 After adjusting for year (DA-09): `poutcome = success` (+15.4 pp), age 60+ (+6.9 pp), retired (+5.9 pp), students (+5.3 pp), age < 25 (+4.2 pp), cellular (+4.1 pp), university degree (+2.5 pp); lower for ≥ 6 contacts (−4.7 pp), `default = unknown` (−3.9 pp), blue-collar (−3.7 pp), `poutcome = failure` (−3.1 pp). *Economic angle:* raw differences are 2–4× larger because the favourable groups were called mostly in the high-rate period (§4). "Contacted before" almost disappears (+0.5 pp).
+*Method (statistical tests with effect size):* Yes for most client/campaign groups, with smaller effects after year adjustment; `housing`, `loan`, `age` (as a monotone variable) and "contacted before" do not hold up or become negligible (DA-09). For macro indicators, row-level tests are **not valid** (p < 1e-10 from 26 snapshots); at period level the evidence is limited to 24 points (§3).
 
-**RQ3 — How do macro indicators relate to subscription, and are they separable from time?**
+**RQ2 — How do macro indicators relate to subscription, and can their effect be separated from time?**
 Strongly related (row-level r ≈ −0.3; period-level ρ ≈ −0.8 for `euribor3m`, `nr.employed`), lower rates and lower employment going with more `yes`. **Not separable from time:** the indicators are fully determined by the month (η² = 1.00), a month counter is equally predictive (§3), inside a year the mix-adjusted link is not significant (§3), and in models a calendar placebo reproduces 80–86% of the macro gain on the test set (92–106% on validation), and the rest comes from `euribor3m` acting as a day stamp (DA-10). Answer: **associated, but not identifiable as an economic effect** with this dataset.
 
-**RQ4 — Do group differences hold up under statistical tests once effect size is considered?**
-Yes for most client/campaign groups, with smaller effects after year adjustment; `housing`, `loan`, `age` (as a monotone variable) and "contacted before" do not hold up or become negligible (DA-09). For macro indicators, row-level tests are **not valid** (p < 1e-10 from 26 snapshots); at period level the evidence is limited to 24 points (§3).
-
-**RQ5 — How much does `duration` inflate model quality?**
+**RQ3 — How much does `duration` inflate model quality?**
 Validation AP 0.452 → 0.663 (+0.21) and ROC-AUC 0.793 → 0.949 when `duration` is added (`with_macro/…/duration_leakage.md`). *Economic angle:* same principle as for macro — information that is not really available (or not causal) at decision time can make a model look much better than it will be in use.
 
-**RQ6 — Which model family and imbalance strategy give the best ranking with pre-call features only?**
-On the stratified random test, the best model without macro is HistGradientBoosting (AP 0.448, ROC-AUC 0.784, precision@200 58.5%); the selected model with macro is XGBoost (AP 0.486, precision@200 57.5%) — `modeling_results.md`. *Economic angle (DA-10):* the macro gain in AP is real on the random split but does not improve the fixed-capacity call list and disappears out of time, so the macro-free model is the safer primary choice for pre-call ranking.
+**RQ4 — Which model family and imbalance strategy give the best ranking with pre-call features only, and how stable is this under random vs time-aware validation?**
+*Best model.* On the stratified random test, the best model without macro is HistGradientBoosting (AP 0.448, ROC-AUC 0.784, precision@200 58.5%); the selected model with macro is XGBoost (AP 0.486, precision@200 57.5%) — `modeling_results.md`. *Economic angle (DA-10):* the macro gain in AP is real on the random split but does not improve the fixed-capacity call list and disappears out of time, so the macro-free model is the safer primary choice for pre-call ranking.
+*Stability.* Not stable. Random-split results are optimistic because train and test share the same months. Out of time: DA-06 time hold-out PR-AUC 0.498 (base) vs 0.509 (+macro); DE-06 ROC-AUC 0.640 (no macro) vs 0.485 (macro) on the next period; the earlier chronological modeling protocol reached test AP 0.556 at a 48.9% positive rate (lift@200 1.16, README "Historical results"); DA-10: in the next-period windows the macro group changes AP by −0.09 to +0.01 and can push a model below random (LogReg 60→80%: AP 0.189 → 0.099, ROC-AUC 0.640 → 0.484).
 
-**RQ7 — Which segments are attractive and big enough to prioritise?**
-Previous successes (n = 1,373, 65.1% raw / ≈ 25% year-adjusted), age 60+ (n = 1,193), retirees (n = 1,720), students (n = 875), cellular contacts (n = 26,144) — all hold after year adjustment (DA-07, DA-09). *Economic angle:* the economy changes the **level** of every segment's rate (all segments were higher in 2009–2010), but these segments stay above the base inside each year; for most of them the size of the advantage varies by year (DA-09, Breslow–Day).
+**Supporting points (no longer separate research questions)**
 
-**RQ8 — How stable is performance under time-aware vs random validation?**
-Not stable. Random-split results are optimistic because train and test share the same months. Out of time: DA-06 time hold-out PR-AUC 0.498 (base) vs 0.509 (+macro); DE-06 ROC-AUC 0.640 (no macro) vs 0.485 (macro) on the next period; the earlier chronological modeling protocol reached test AP 0.556 at a 48.9% positive rate (lift@200 1.16, README "Historical results"); DA-10: in the next-period windows the macro group changes AP by −0.09 to +0.01 and can push a model below random (LogReg 60→80%: AP 0.189 → 0.099, ROC-AUC 0.640 → 0.484).
+*Target imbalance over time (dataset description).* 11.27% positive overall, but the rate is not stable: 4.8% (2008) → 19.5% (2009) → 52.1% (2010); among months with ≥ 100 calls it ranges from 3.1% (2008-05) to 57.5% (2010-05). Cellular vs telephone and `poutcome` differences hold inside every year but are smaller than the raw numbers suggest (DA-09: cellular MH OR 1.66, `poutcome = success` 5.62). *Economic angle:* the "imbalance" is itself a property of the period; a model trained on one period inherits that period's base rate.
+
+*Attractive segments (business recommendations).* Previous successes (n = 1,373, 65.1% raw / ≈ 25% year-adjusted), age 60+ (n = 1,193), retirees (n = 1,720), students (n = 875), cellular contacts (n = 26,144) — all hold after year adjustment (DA-07, DA-09). *Economic angle:* the economy changes the **level** of every segment's rate (all segments were higher in 2009–2010), but these segments stay above the base inside each year; for most of them the size of the advantage varies by year (DA-09, Breslow–Day).
 
 ---
 
